@@ -4,7 +4,7 @@ import searchicon from '../assets/search-icon.png';
 import wishlist from '../assets/icon.png';
 import cart from '../assets/icon(1).png';
 import profile from '../assets/icon.svg';
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const DropdownArrow = () => (
     <svg className="dropdown-arrow" viewBox="0 0 12 8" aria-hidden="true">
@@ -14,6 +14,7 @@ const DropdownArrow = () => (
 
 function Header() {
     const offers = Array(8).fill("Get 10% OFF on Your First Order");
+    const location = useLocation();
     const [isOpen, setIsOpen] = useState(false);
     const [isInsiderOpen, setIsInsiderOpen] = useState(false);
     const [isSticky, setIsSticky] = useState(false);
@@ -45,7 +46,7 @@ function Header() {
             </div>
 
             {/* Main Header */}
-            <header className={isSticky ? "on-scroll" : ""}>
+            <header className={`${isSticky ? "on-scroll " : ""}${location.pathname.toLowerCase() === "/gurlife" ? "gur-life-header" : ""}`}>
                 <div className="container">
 
                     <button className="nav-toggle-btn" onClick={() => setIsOpen(true)}>
@@ -59,12 +60,12 @@ function Header() {
                         <nav>
                             <ul>
                                 <li>
-                                    <Link to="/" className="active" onClick={() => setIsOpen(false)}>
+                                    <Link to="/" className="active">
                                         <span className="nav-link-label">Home</span>
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link to="/about" onClick={() => setIsOpen(false)}>
+                                    <Link to="/about">
                                         <span className="nav-link-label">Gur Collection</span>
                                         <DropdownArrow />
                                     </Link>
@@ -85,7 +86,6 @@ function Header() {
                                         <ul className="nav-submenu" id="gur-insider-submenu">
                                             <li>
                                                 <Link to="/our-story" onClick={() => {
-                                                    setIsOpen(false);
                                                     setIsInsiderOpen(false);
                                                 }}>
                                                     Our Story
@@ -93,7 +93,6 @@ function Header() {
                                             </li>
                                             <li>
                                                 <Link to="/blog" onClick={() => {
-                                                    setIsOpen(false);
                                                     setIsInsiderOpen(false);
                                                 }}>
                                                     Blog
@@ -103,13 +102,13 @@ function Header() {
                                     </div>
                                 </li>
                                 <li>
-                                    <Link to="/GurLife" onClick={() => setIsOpen(false)}>
+                                    <Link to="/GurLife">
                                         <span className="nav-link-label">Gur Life</span>
                                         <DropdownArrow />
                                     </Link>
                                 </li>
                                 <li>
-                                    <a href="#" onClick={() => setIsOpen(false)}>
+                                    <a href="#">
                                         <span className="nav-link-label">Customers</span>
                                         <DropdownArrow />
                                     </a>
