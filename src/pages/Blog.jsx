@@ -393,14 +393,22 @@ function Blog() {
 
 
       {/*  */}
-      <section class="happier-future"><div class="container">
-        <h2>Together, let's build a healthier and <br />happier future - <i>from fields to family</i>
-        </h2>
-        <div class="our-journey-btn">
-          <a href="#">Join Our Journey</a>
-          <img alt="" src="/src/assets/arrow.png" />
+      <section className="happier-future field-to-family">
+        <div className="container">
+          <div className="content">
+            <h2>Stay Updated with Field to Family
+            </h2>
+            <p>Get the latest blogs, farming tips and healthy living ideas straight to your inbox.</p>
+          </div>
+          <div className="our-journey-btn">
+            <svg className="mail-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M2 5.5A1.5 1.5 0 0 1 3.5 4h17A1.5 1.5 0 0 1 22 5.5v.4l-10 6.2L2 5.9v-.4Zm0 3.1V18.5A1.5 1.5 0 0 0 3.5 20h17a1.5 1.5 0 0 0 1.5-1.5V8.6l-9.5 5.9a1 1 0 0 1-1 0L2 8.6Z" />
+            </svg>
+            <input type="email" placeholder="Your Email Address" />
+            <a href="#">Subscribe</a>
+            <img alt="" src="/src/assets/arrow.png" />
+          </div>
         </div>
-      </div>
       </section>
     </main>
   );

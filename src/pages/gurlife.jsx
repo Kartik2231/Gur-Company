@@ -2,6 +2,10 @@ import { Link } from "react-router-dom";
 import arrow from '../assets/arrow.png'
 import gurimage from '../assets/gur-image.jpeg'
 import rotatearrow from '../assets/rotate-arrow.png'
+import gur from '../assets/gur.jpeg'
+import freshgurpowder from '../assets/freshgur-powder.jpeg'
+import healthygur from '../assets/healthy-gur.jpeg'
+import freshgursyrup from '../assets/freshgur-syrup.jpeg';
 function GurLife() {
     return (
         <main className="editorial-page gur-life">
@@ -42,15 +46,15 @@ function GurLife() {
             </section>
 
             {/* nature sweet gift */}
-            <section class="nature naturesweet-gift">
-                <div class="container">
-                    <div class="nature-img">
-                        <img alt="Nature" src={gurimage} />
+            <section className="nature naturesweet-gift">
+                <div className="container">
+                    <div className="nature-img">
+                        <img src={gurimage} alt="Nature" />
                     </div>
-                    <div class="content">
-                        <div class="icon-box">
-                            <span class="nature-icon-circle">
-                                <svg class="nature-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+                    <div className="content">
+                        <div className="icon-box">
+                            <span className="nature-icon-circle">
+                                <svg className="nature-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
                                     <path d="M15 25V15M14.5 16.5C10.2 16.5 7 13.3 7 9C11.3 9 14.5 12.2 14.5 16.5ZM15.5 13C15.5 8.7 18.7 5.5 23 5.5C23 9.8 19.8 13 15.5 13ZM10 25H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                     </path>
                                 </svg>
@@ -69,35 +73,145 @@ function GurLife() {
             </section>
 
             {/* gur-life-benefits  */}
+            {/* gur-life-benefits */}
             <section className="gur-life-benefits">
                 <div className="container">
-                    <div className="benefit-item">
-                        <svg viewBox="0 0 64 64" aria-hidden="true">
-                            <path d="M32 54S11 41 11 25a12 12 0 0 1 21-8 12 12 0 0 1 21 8C53 41 32 54 32 54Z" />
-                            <path d="M15 32h10l4-9 7 19 5-10h8" />
+
+                    {/* Rich in Minerals */}
+                    <div className="icon-box">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M32 56C12 42 4 32 4 21C4 12 10 7 18 7C24 7 29 10 32 15C35 10 40 7 46 7C54 7 60 12 60 21C60 32 52 42 32 56Z" fill="#AE683C" />
+                            <path d="M8 30H21L26 22L33 40L38 28L41 30H56" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                         <p>Rich in Minerals</p>
                     </div>
-                    <div className="benefit-item">
-                        <svg viewBox="0 0 64 64" aria-hidden="true">
-                            <path d="m32 7 20 8v15c0 13-8 22-20 28-12-6-20-15-20-28V15l20-8Z" />
-                            <path d="m22 31 7 7 14-15" />
+
+                    {/* Boost Immunity */}
+                    <div className="icon-box">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M32 4C38 8 46 10 54 10V30C54 44 46 54 32 60C18 54 10 44 10 30V10C18 10 26 8 32 4Z" fill="#AE683C" />
+                            <path d="M22 31L29 38L42 24" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <p>Boosts Immunity</p>
+                        <p>Boost Immunity</p>
                     </div>
-                    <div className="benefit-item">
-                        <svg viewBox="0 0 64 64" aria-hidden="true">
-                            <path d="M25 9v15c0 5-3 8-8 8s-8 4-8 10c0 10 8 17 20 17 15 0 25-9 25-21 0-7-4-12-11-12s-10-4-10-11V9" />
-                            <path d="M17 44c4-4 9-5 13-2s9 2 14-2" />
+
+                    {/* Improve Digestion */}
+                    <div className="icon-box">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M20 4H30V14C30 19 34 21 42 23C52 26 58 34 56 44C54 55 44 61 32 60C18 59 8 52 8 42C8 35 13 31 18 31C20 31 20 28 20 25V4Z" fill="#AE683C" />
+                            <path d="M22 44C27 50 38 50 43 44" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <p>Improves Digestion</p>
+                        <p>Improve Digestion</p>
                     </div>
-                    <div className="benefit-item">
-                        <svg viewBox="0 0 64 64" aria-hidden="true">
-                            <path d="M31 55c0-19 8-34 25-45 0 21-8 36-25 45Z" />
-                            <path d="M32 55C31 38 23 25 8 17c0 18 7 31 24 38ZM31 55l14-25M31 55 18 32" />
+
+                    {/* 100% Natural & Chemical-Free */}
+                    <div className="icon-box">
+                        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M31 60V44" stroke="#AE683C" strokeWidth="4" strokeLinecap="round" />
+                            <path d="M30 54C12 54 6 40 8 26C24 26 32 38 30 54Z" fill="#AE683C" />
+                            <path d="M32 48C28 26 40 10 58 8C60 28 50 44 32 48Z" fill="#AE683C" />
+                            <path d="M27 49C22 42 16 35 12 30" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
+                            <path d="M35 43C41 34 48 23 54 13" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" />
                         </svg>
-                        <p>100% Natural &amp; Chemical-Free</p>
+                        <p>100% Natural <br /> & Chemical-Free</p>
+                    </div>
+
+                </div>
+            </section>
+
+            {/* our gur products */}
+            <section className="gur-product-container">
+                <div className="icon-box">
+                    <span className="nature-icon-circle">
+                        <svg className="nature-icon" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30" fill="#fff4d8" aria-hidden="true">
+                            <path d="M15 25V15M14.5 16.5C10.2 16.5 7 13.3 7 9C11.3 9 14.5 12.2 14.5 16.5ZM15.5 13C15.5 8.7 18.7 5.5 23 5.5C23 9.8 19.8 13 15.5 13ZM10 25H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            </path>
+                        </svg>
+                    </span>
+                    <p>Our Gur Products</p>
+                </div>
+
+                <h2>Pure. Healhy. Delicious</h2>
+
+                <div className="container">
+                    <div className="card">
+                        <div className="image-box">
+                            <div>
+                                <img src={gur} alt="" />
+                            </div>
+                            <div>
+                                <h3>Jaggery Blocks</h3>
+                                <p>Pure and natural jaggery <br /> in traditional form.</p>
+                                <div className="buy-nowbtn">
+                                    <a href="#">Buy Now</a>
+                                    <img src={rotatearrow} alt="" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div className="card">
+                        <div className="image-box">
+                            <div>
+                                <img src={freshgurpowder} alt="" />
+                            </div>
+                            <div>
+                                <h3>Jaggery Powder</h3>
+                                <p>Finely grounded for easy use.</p>
+                                <div className="buy-nowbtn">
+                                    <a href="#">Buy Now</a>
+                                    <img src={rotatearrow} alt="" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div className="card">
+                        <div className="image-box">
+                            <div>
+                                <img src={healthygur} alt="" />
+                            </div>
+                            <div>
+                                <h3>Jaggery Cubes</h3>
+                                <p>Healthy sweetness <br /> in bite-sized cubes.</p>
+                                <div className="buy-nowbtn">
+                                    <a href="#">Buy Now</a>
+                                    <img src={rotatearrow} alt="" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div className="card">
+                        <div className="image-box">
+                            <div>
+                                <img src={freshgursyrup} alt="" />
+                            </div>
+                            <div>
+                                <h3>Liquid Jaggery</h3>
+                                <p>A healthy sweetener <br /> for everyday use.</p>
+                                <div className="buy-nowbtn">
+                                    <a href="#">Buy Now</a>
+                                    <img src={rotatearrow} alt="" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            {/* healthier sweeter */}
+            <section class="happier-future healthier-sweeter">
+                <div class="container">
+                    <h2>Choose Gur Life for a healthier, <br />sweeter tomorrow.<i>from fields to family</i>
+                    </h2>
+                    <div class="our-journey-btn">
+                        <a href="#">Join Our Community</a>
+                        <img alt="" src="/src/assets/arrow.png" />
                     </div>
                 </div>
             </section>

@@ -2999,13 +2999,19 @@ form .icon-box input:focus {
   width: 50%;
 }
 
-.nature .content .icon-box {
+.nature .content .icon-box,
+.gur-product .icon-box {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.nature .content .nature-icon-circle {
+.gur-product .icon-box {
+  justify-content: center;
+}
+
+.nature .content .nature-icon-circle,
+.gur-product .nature-icon-circle {
   display: flex;
   flex: 0 0 48px;
   align-items: center;
@@ -3017,7 +3023,16 @@ form .icon-box input:focus {
   background-color: #fff4d8;
 }
 
-.nature .content .nature-icon {
+.gur-product .content h2 {
+  font-size: 45px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 500;
+  color: var(--teritary-color);
+  margin-bottom: 20px;
+}
+
+.nature .content .nature-icon,
+.gur-product .nature-icon {
   display: block;
   width: 30px;
   height: 30px;
@@ -3066,11 +3081,149 @@ form .icon-box input:focus {
   margin-bottom: 20px;
 }
 
-.nature .icon-box {
+.nature .icon-box,
+.gur-product .icon-box {
   margin-bottom: 20px;
 }
 
-.nature .icon-box p {
+.gur-product h2 {
+  font-size: 45px;
+  text-align: center;
+  color: var(--teritary-color);
+  font-family: 'Fredoka', sans-serif;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.gur-product {
+  width: 100%;
+  max-width: 1900px;
+  margin: 0 auto;
+  padding: clamp(48px, 5vw, 72px) clamp(20px, 4.5vw, 85px) 90px;
+}
+
+.gur-product h2 {
+  margin-bottom: 32px;
+}
+
+.gur-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
+}
+
+.gur-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(174, 104, 60, 0.2);
+  border-radius: 24px;
+  background: #fff7e9;
+  box-shadow: 0 3px 10px rgba(124, 60, 26, 0.04);
+  transition:
+    transform 350ms ease,
+    box-shadow 350ms ease,
+    border-color 350ms ease;
+}
+
+.gur-product-card:hover,
+.gur-product-card:focus-within {
+  transform: translateY(-4px);
+  border-color: rgba(174, 104, 60, 0.38);
+  box-shadow: 0 12px 26px rgba(124, 60, 26, 0.12);
+}
+
+.gur-product-card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  transition:
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 700ms ease;
+}
+
+.gur-product-card:hover .gur-product-card-image,
+.gur-product-card:focus-within .gur-product-card-image {
+  transform: scale(1.08);
+  filter: saturate(1.12) contrast(1.03);
+}
+
+.gur-product-card-content {
+  padding: 20px 16px 24px;
+  text-align: center;
+}
+
+.gur-product-card h3 {
+  margin: 0 0 7px;
+  color: #3e271b;
+  font-family: 'Inter', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.gur-product-card h3::after {
+  display: block;
+  width: 100px;
+  margin: 10px auto 0;
+  border-bottom: 2px solid var(--teritary-color);
+  content: "";
+}
+
+.gur-product-card p {
+  max-width: 42ch;
+  min-height: calc(1.45em * 2);
+  margin: 0 auto 12px;
+  color: #65564b;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.gur-product-card:first-child p {
+  max-width: 32ch;
+}
+
+.gur-product-card-action {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gur-product-card-action a {
+  display: inline-block;
+  padding: 21px 35px 23px;
+  border-radius: 100px;
+  background: var(--teritary-color);
+  color: var(--text-color);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 100%;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: transform 250ms ease, filter 250ms ease;
+}
+
+.gur-product-card-action img {
+  display: inline-block;
+  width: 66px;
+  height: 66px;
+  vertical-align: middle;
+  transition: transform 250ms ease;
+}
+
+.gur-product-card-action a:hover,
+.gur-product-card-action a:focus-visible {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+
+.gur-product-card-action:hover img,
+.gur-product-card-action:focus-within img {
+  transform: rotate(45deg);
+}
+
+.nature .icon-box p,
+.gur-product .icon-box p {
   color: var(--teritary-color);
   font-size: 24px;
   text-transform: capitalize;
@@ -3354,7 +3507,6 @@ form .icon-box input:focus {
   padding: 21px 35px;
   background: var(--text-color);
   display: inline-block;
-  margin-top: 40px;
   border-radius: 100px;
   font-weight: 700;
   font-size: 24px;
@@ -3364,7 +3516,9 @@ form .icon-box input:focus {
 }
 
 .gur-life .shop-btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  margin-top: 40px;
 }
 
 .naturesweet-gift .learnmore-btn a {
@@ -3599,7 +3753,7 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
 }
 
 .gur-life-benefits {
-  padding: 0 85px 70px;
+  padding: 0 85px;
 }
 
 .gur-life-benefits .container {
@@ -3609,9 +3763,18 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   width: 100%;
   max-width: 1900px;
   margin: 0 auto;
-  padding: 0px 0;
+  padding: 70px 85px;
   border-radius: 32px;
   background-color: #ffecd0;
+  text-align: center;
+}
+
+.gur-life-benefits .container .icon-box {
+  border-right: 2px solid var(--teritary-color);
+}
+
+.gur-life-benefits .container .icon-box:nth-child(4) {
+  border: 0;
 }
 
 .gur-life-benefits .benefit-item {
@@ -3660,6 +3823,15 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   font-size: 20px;
   font-weight: 600;
   text-transform: uppercase;
+}
+
+.gur-life-benefits .icon-box p {
+  font-size: 24px;
+  text-transform: none;
+  text-align: center;
+  color: var(--teritary-color);
+  line-height: 28px;
+  letter-spacing: 0;
 }
 
 .editorial-hero h1 {
@@ -4102,6 +4274,264 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   padding: 36px 16px;
   color: #65564b;
   text-align: center;
+}
+
+
+.gur-product-container .icon-box {
+  display: flex;
+  justify-content: center;
+}
+
+.gur-product-container .icon-box svg {
+  background: #fff4d8;
+}
+
+.gur-product-container .nature-icon-circle {
+  display: flex;
+  flex: 0 0 48px;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--teritary-color);
+  border-radius: 50%;
+  background-color: #fff4d8;
+}
+
+.gur-product-container .nature-icon-circle svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  color: var(--teritary-color);
+}
+
+.gur-product-container .icon-box {
+  align-items: center;
+  gap: 10px;
+  margin-top: 50px;
+}
+
+.gur-product-container .icon-box p {
+  color: var(--teritary-color);
+  font-size: 24px;
+  text-transform: capitalize;
+  vertical-align: middle;
+  display: inline-block;
+}
+
+.gur-product-container h2 {
+  font-size: 45px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 500;
+  color: var(--teritary-color);
+  margin-bottom: 20px;
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: 50px;
+}
+
+.gur-product-container .container {
+  display: flex;
+  max-width: 1900px;
+  padding: 0 85px;
+  gap: 30px;
+  margin-bottom: 80px;
+}
+
+.gur-product-container .container .card {
+  background: #fdf0db;
+  padding: 0;
+}
+
+.gur-product-container .container .card img {
+  border-radius: 20px;
+}
+
+.gur-product-container .container .image-box {
+  display: block;
+}
+
+.gur-product-container .container .image-box div:nth-child(2) {
+  padding: 20px 30px;
+  padding-top: 0;
+  padding-bottom: 50px;
+  text-align: center;
+}
+
+.gur-product-container .container .image-box img {
+  width: 100%;
+  height: 100%;
+}
+
+.gur-product-container .container .image-box h3 {
+  color: var(--teritary-color);
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 700;
+  margin-top: 20px;
+}
+
+.gur-product-container .container .image-box p {
+  display: -webkit-box;
+  max-width: 42ch;
+  overflow: hidden;
+  margin: 0 0 12px;
+  color: #221F1D;
+  font-size: 20px;
+  line-height: 1.45;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: 'Fredoka';
+  margin-top: 7px;
+}
+
+.gur-product-container .container .card a {
+  color: var(--text-color);
+  background: var(--teritary-color);
+  padding: 12px 20px;
+  display: inline-block;
+  border-radius: 100px;
+  vertical-align: middle;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-size: 24px;
+  text-decoration: none;
+}
+
+.gur-product-container .container .card .buy-nowbtn img {
+  vertical-align: middle;
+  height: 60px;
+  width: 60px;
+}
+
+.gur-product-container .buy-nowbtn {
+  display: flex;
+  justify-content: center;
+}
+
+.healthier-sweeter {
+  background-image: url(assets/gur-life-jaggery-powder-banner.png.jpeg);
+}
+
+
+.field-to-family .container {
+  padding-left: 290px;
+}
+
+.field-to-family .container p {
+  font-size: 20px;
+  max-width: 500px;
+  text-align: left;
+  margin: auto;
+  margin-top: 10px;
+  color: #e1c9b4;
+}
+
+.field-to-family .our-journey-btn {
+  padding: 20px;
+  background: #fcefd9;
+}
+
+.field-to-family .our-journey-btn a {
+  margin-top: 0;
+}
+
+.field-to-family .our-journey-btn img {
+  height: 60px;
+  width: 60px;
+}
+
+.field-to-family .our-journey-btn input {
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  /* padding-left: 20px; */
+  margin-left: 10px;
+  font-family: 'Inter', sans-serif;
+
+}
+
+.field-to-family .our-journey-btn input::placeholder {
+  font-family: 'Inter', sans-serif;
+}
+
+
+.field-to-family .our-journey-btn {
+  display: flex;
+  align-items: center;
+  /* gap: 12px; */
+  /* width: 100%; */
+  max-width: 540px;
+  padding: 8px 8px 8px 24px;
+  background: #fcefd9;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  width: 50%;
+}
+
+.field-to-family .our-journey-btn .mail-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: #5a2a10;
+}
+
+.field-to-family .container .content {
+  width: 50%;
+  /* margin: auto; */
+}
+
+.field-to-family .our-journey-btn input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 18px;
+  color: #3b1a0a;
+}
+
+.field-to-family .our-journey-btn input::placeholder {
+  color: #6b5547;
+  opacity: 1;
+}
+
+.field-to-family .our-journey-btn a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 0;
+  padding: 16px 28px;
+  background: #fbb93a;
+  color: #3b1a0a;
+  font-size: 18px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.field-to-family .our-journey-btn a img {
+  width: 20px;
+  height: auto;
+  transition: transform 0.25s ease;
+}
+
+.field-to-family .our-journey-btn a:hover {
+  background: #f5a623;
+}
+
+.field-to-family .our-journey-btn a:hover img {
+  transform: translateX(4px);
+}
+
+/* focus pe halka sa ring */
+.field-to-family .our-journey-btn:focus-within {
+  box-shadow: 0 0 0 3px rgba(251, 185, 58, 0.6), 0 6px 18px rgba(0, 0, 0, 0.18);
 }
 
 @media (hover: none) {
@@ -5520,6 +5950,39 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
     padding: 50px 0;
     padding-top: 0;
   }
+
+
+  .field-to-family .container {
+    padding-left: 20px;
+    padding-right: 20px;
+    margin: 0;
+  }
+
+  .field-to-family .container .content {
+    width: 100%;
+  }
+
+  .field-to-family .container .content p {
+    color: #221F1D;
+    font-weight: 500;
+  }
+
+  .field-to-family .our-journey-btn input {
+    font-size: 14px;
+  }
+
+  .field-to-family .container .our-journey-btn {
+    width: 100%;
+  }
+
+  .field-to-family .our-journey-btn {
+    padding-left: 16px;
+  }
+
+  .field-to-family .our-journey-btn a {
+    padding: 12px 18px;
+    font-size: 16px;
+  }
 }
 
 @media only screen and (max-width: 576px) {
@@ -5553,7 +6016,7 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
 
   .Container .About-container div img {
     height: 100%;
-    margin-bottom: 40px;
+    /* margin-bottom: 40px; */
     margin-top: 0;
   }
 
@@ -5754,6 +6217,28 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
     vertical-align: middle;
   }
 
+  .gur-life-benefits {
+    padding: 0 20px !important;
+  }
+
+  .gur-life-benefits .container {
+    gap: 30px;
+    padding-bottom: 50px !important;
+  }
+
+  .gur-life-benefits .container .icon-box {
+    border: none;
+  }
+
+  .editorial-page .container .card {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .gur-life-header.on-scroll {
+    padding: 10px 20px;
+  }
+
   .footer-container {
     padding: 80px 20px;
   }
@@ -5824,6 +6309,14 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
     padding-left: 20px;
     padding-right: 20px;
   }
+
+  .contact .container {
+    margin-top: 0px;
+  }
+
+  .faq-more-icon {
+    height: 70px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -5835,14 +6328,26 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
 @media (prefers-reduced-motion: reduce) {
 
   .blog-card,
-  .blog-card-image {
+  .blog-card-image,
+  .gur-product-card,
+  .gur-product-card-image,
+  .gur-product-card-action a,
+  .gur-product-card-action img {
     transition: none;
   }
 
   .blog-card:hover,
   .blog-card:focus-within,
   .blog-card:hover .blog-card-image,
-  .blog-card:focus-within .blog-card-image {
+  .blog-card:focus-within .blog-card-image,
+  .gur-product-card:hover,
+  .gur-product-card:focus-within,
+  .gur-product-card:hover .gur-product-card-image,
+  .gur-product-card:focus-within .gur-product-card-image,
+  .gur-product-card-action a:hover,
+  .gur-product-card-action a:focus-visible,
+  .gur-product-card-action:hover img,
+  .gur-product-card-action:focus-within img {
     transform: none;
     filter: none;
   }
@@ -6053,6 +6558,10 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .gur-product-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .blog-card-media {
     height: clamp(180px, 52vw, 260px);
   }
@@ -6062,6 +6571,10 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   }
 
   .blog-card h2 {
+    font-size: 24px;
+  }
+
+  .gur-product-card h3 {
     font-size: 24px;
   }
 
