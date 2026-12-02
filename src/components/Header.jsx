@@ -310,19 +310,24 @@ function Header() {
                                         <span>My Orders</span>
                                         <b>{orders.length}</b>
                                     </Link>
-                                    {user?.role === "admin" && (
-                                        <Link className="profile-menu-link" to="/admin" onClick={() => setIsProfileMenuOpen(false)}>
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                                <rect x="3" y="4" width="18" height="16" rx="2" />
-                                                <path d="M8 9h8M8 13h3M8 17h8" />
-                                            </svg>
-                                            <span>Store dashboard</span>
-                                        </Link>
-                                    )}
+                                    <button
+                                        className="profile-menu-link"
+                                        type="button"
+                                        onClick={() => {
+                                            setIsProfileMenuOpen(false);
+                                            handleLogout();
+                                        }}
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                            <path d="M10 17l5-5-5-5M15 12H3" />
+                                            <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                                        </svg>
+                                        <span>Sign out</span>
+                                    </button>
                                 </div>
                             </div>
                             {user
-                                ? <button className="header-auth-button" onClick={handleLogout}>Logout</button>
+                                ? null
                                 : <button className="header-auth-button" onClick={() => navigate("/login")}>Login</button>}
                         </div>
                     </div>

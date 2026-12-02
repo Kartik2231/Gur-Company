@@ -4,13 +4,14 @@ import { useAuth } from "../context/AuthContext";
 import PasswordInput from "../components/PasswordInput";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
+  const location = useLocation();
+  const isAccountSwitch = Boolean(location.state?.switchAccount);
+  const [email, setEmail] = useState(() => location.state?.email || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login, authLoading, authError } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const submit = async (event) => {
     event.preventDefault();
@@ -30,8 +31,8 @@ export default function Login() {
     <main className="account-page account-auth-page">
       <section className="account-card">
         <span className="account-eyebrow">WELCOME TO FIELD TO FAMILY</span>
-        <h1>Login to your account</h1>
-        <p>Sign in to save favourites, manage your cart and view your profile.</p>
+        <h1>{isAccountSwitch ? "Sign in to another account" : "Login to your account"}</h1>
+        <p>{isAccountSwitch ? "Enter the email and password for the account you want to use." : "Sign in to save favourites, manage your cart and view your profile."}</p>
         <form onSubmit={submit}>
           <label htmlFor="login-email">Email address</label>
           <input id="login-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email" autoComplete="email" required />
@@ -42,7 +43,7 @@ export default function Login() {
             {isSubmitting ? "Signing in..." : "Login"}
           </button>
         </form>
-        <small className="account-note">New to The Gur Company? <Link to="/register" state={location.state}>Create an account</Link></small>
+        <small className="account-note">New to The Gur Company? <Link to="/register" state={{ ...location.state, email }}>Create an account</Link></small>
         <small className="account-note"><Link to="/admin/login">Admin sign in</Link></small>
         <Link to="/">← Continue shopping</Link>
       </section>

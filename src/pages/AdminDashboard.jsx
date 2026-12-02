@@ -173,7 +173,16 @@ function ProductManagement() {
   );
 }
 
-function OrderCard({ order, cancelled = false, pendingPayment = false, onMarkDelivered, markingDelivered = false }) {
+function OrderCard({
+  order,
+  builtInProducts = [],
+  cancelled = false,
+  pendingPayment = false,
+  onCancelOrder,
+  cancellingOrder = false,
+  onMarkDelivered,
+  markingDelivered = false,
+}) {
   return (
     <article className="admin-order-card">
       <div className="admin-order-heading">
@@ -184,14 +193,8 @@ function OrderCard({ order, cancelled = false, pendingPayment = false, onMarkDel
         <span className={`admin-order-status${cancelled ? " is-cancelled" : ""}`}>{order.status}</span>
       </div>
       <div className="admin-order-summary">
-        <span>{formatDate(order.placedAt)}</span>
         <strong>{money(order.total)}</strong>
-        <span>{order.paymentMethod === "upi" ? "UPI" : "Cash on delivery"} · {order.paymentStatus}</span>
-      </div>
-      <div className="admin-order-customer">
-        <div><span>Customer</span><strong>{order.customer?.name || "Not provided"}</strong></div>
-        <div><span>Phone</span><strong>{order.customer?.phone || "Not provided"}</strong></div>
-        <div><span>Delivery address</span><strong>{order.customer?.address || "Not provided"}</strong></div>
+        <span><span className="admin-order-summary-label">Payment</span>{order.paymentMethod === "upi" ? "UPI" : "Cash on delivery"} · {order.paymentStatus}</span>
       </div>
       {cancelled && (
         <div className="admin-cancellation-note">
@@ -208,44 +211,82 @@ function OrderCard({ order, cancelled = false, pendingPayment = false, onMarkDel
           <p>This demo refund is expected to complete 24 hours after cancellation. No real payment is processed.</p>
         </div>
       )}
-      <div className="admin-order-items">
-        {(order.items || []).map((item, index) => (
-          <div className="admin-order-item" key={`${order.id}-${item.id}-${index}`}>
-            {item.image
-              ? <img src={item.image} alt="" />
-              : <div className="admin-item-placeholder" aria-hidden="true">G</div>}
-            <div className="admin-order-item-copy">
-              <strong>{item.name}</strong>
-              <span>Qty {item.qty} · {money(item.price)} each</span>
+      <div className="admin-order-body">
+        <section className="admin-order-customer" aria-label="Customer and delivery details">
+          <h4>Customer &amp; delivery</h4>
+          <div><span>Order date &amp; time</span><strong>{formatDate(order.placedAt)}</strong></div>
+          <div><span>Customer</span><strong>{order.customer?.name || "Not provided"}</strong></div>
+          <div><span>Phone</span><strong>{order.customer?.phone || "Not provided"}</strong></div>
+          <div><span>Delivery location</span><strong>{order.customer?.address || "Not provided"}</strong></div>
+        </section>
+        <section className="admin-order-items" aria-label="Items in this order">
+          <h4>Items in this order</h4>
+          {(order.items || []).map((item, index) => (
+            <div className="admin-order-item" key={`${order.id}-${item.id}-${index}`}>
+              <OrderItemImage item={item} builtInProducts={builtInProducts} />
+              <div className="admin-order-item-copy">
+                <strong>{item.name}</strong>
+                <span>Qty {item.qty} · {money(item.price)} each</span>
+              </div>
+              <Link to={`/product/${encodeURIComponent(item.id)}`}>Product</Link>
             </div>
-            <Link to={`/product/${encodeURIComponent(item.id)}`}>Product</Link>
-          </div>
-        ))}
+          ))}
+        </section>
       </div>
-      {onMarkDelivered && order.status === "Confirmed" && (
+      {(onCancelOrder || onMarkDelivered) && order.status === "Confirmed" && !order.resolution && (
         <div className="admin-order-actions">
-          <button type="button" onClick={() => onMarkDelivered(order)} disabled={markingDelivered}>
+          {onCancelOrder && <button
+            type="button"
+            className="is-cancel"
+            onClick={() => onCancelOrder(order)}
+            disabled={cancellingOrder || markingDelivered}
+          >
+            {cancellingOrder ? "Cancelling..." : "Cancel order"}
+          </button>}
+          {onMarkDelivered && <button
+            type="button"
+            onClick={() => onMarkDelivered(order)}
+            disabled={markingDelivered || cancellingOrder}
+          >
             {markingDelivered ? "Updating..." : "Mark as delivered"}
-          </button>
+          </button>}
         </div>
       )}
     </article>
   );
 }
 
+function OrderItemImage({ item, builtInProducts }) {
+  const [failed, setFailed] = useState(false);
+  const builtInImage = builtInProducts.find((product) => String(product.id) === String(item.id))?.image;
+  const image = builtInImage || item.image;
+
+  if (!image || failed) {
+    return <div className="admin-item-placeholder" aria-hidden="true">G</div>;
+  }
+
+  return <img src={image} alt="" onError={() => setFailed(true)} />;
+}
+
 export default function AdminDashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, adminLogin } = useAuth();
+  const { builtInProducts } = useProductCatalog();
   const navigate = useNavigate();
   const [section, setSection] = useState("overview");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [ordersError, setOrdersError] = useState("");
-  const [deliveryActionError, setDeliveryActionError] = useState("");
+  const [orderActionError, setOrderActionError] = useState("");
   const [markingDeliveredId, setMarkingDeliveredId] = useState("");
+  const [cancellingOrderId, setCancellingOrderId] = useState("");
   const [password, setPassword] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [savingPassword, setSavingPassword] = useState(false);
+  const [switchEmail, setSwitchEmail] = useState("");
+  const [switchPassword, setSwitchPassword] = useState("");
+  const [switchAccountError, setSwitchAccountError] = useState("");
+  const [switchingAccount, setSwitchingAccount] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -279,17 +320,19 @@ export default function AdminDashboard() {
     () => orders.filter((order) => !cancelledOrders.includes(order) && order.status !== "Delivered"),
     [orders, cancelledOrders]
   );
-  const content = section === "cancelled"
-    ? cancelledOrders
-    : section === "delivered" ? deliveredOrders
-      : section === "payment-pending" ? paymentPendingOrders : incomingOrders;
+  const content = section === "orders"
+    ? orders
+    : section === "incoming" ? incomingOrders
+      : section === "cancelled" ? cancelledOrders
+        : section === "delivered" ? deliveredOrders
+          : section === "payment-pending" ? paymentPendingOrders : incomingOrders;
 
   const handleLogout = async () => {
     if (await logout()) navigate("/");
   };
 
   const markOrderAsDelivered = async (order) => {
-    setDeliveryActionError("");
+    setOrderActionError("");
     setMarkingDeliveredId(order.id);
     try {
       const result = await apiRequest(`/api/admin/orders/${encodeURIComponent(order.id)}/delivery`, {
@@ -300,9 +343,30 @@ export default function AdminDashboard() {
         ? { ...item, status: "Delivered", deliveredAt: result.deliveredAt }
         : item));
     } catch (error) {
-      setDeliveryActionError(error.message);
+      setOrderActionError(error.message);
     } finally {
       setMarkingDeliveredId("");
+    }
+  };
+
+  const cancelOrder = async (order) => {
+    const refundNote = order.paymentMethod === "upi" && order.paymentStatus === "Successful (demo)"
+      ? " A demo refund will be marked pending."
+      : "";
+    if (!window.confirm(`Cancel order ${order.id}? This cannot be undone.${refundNote}`)) return;
+
+    setOrderActionError("");
+    setCancellingOrderId(order.id);
+    try {
+      const result = await apiRequest(`/api/admin/orders/${encodeURIComponent(order.id)}/cancel`, {
+        method: "POST",
+      });
+      if (!result.order?.id) throw new Error("The cancelled order was not returned by the server.");
+      setOrders((current) => current.map((item) => item.id === order.id ? result.order : item));
+    } catch (error) {
+      setOrderActionError(error.message);
+    } finally {
+      setCancellingOrderId("");
     }
   };
 
@@ -333,6 +397,22 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleAdminAccountSwitch = async (event) => {
+    event.preventDefault();
+    setSwitchAccountError("");
+    setSwitchingAccount(true);
+    try {
+      await adminLogin(switchEmail.trim(), switchPassword);
+      setSwitchEmail("");
+      setSwitchPassword("");
+      setSection("overview");
+    } catch (error) {
+      setSwitchAccountError(error.message);
+    } finally {
+      setSwitchingAccount(false);
+    }
+  };
+
   if (!user || user.role !== "admin") {
     return <main className="admin-denied"><h1>Admin access is not enabled</h1><p>You are signed in, but this account does not have the administrator role yet. Update its role in the database, then sign out and sign back in to open the dashboard.</p>{user?.email && <p className="admin-denied-account">Signed-in email: <strong>{user.email}</strong></p>}<Link to="/">Return to the store</Link></main>;
   }
@@ -349,7 +429,10 @@ export default function AdminDashboard() {
             <span aria-hidden="true">⌂</span> Overview
           </button>
           <button className={section === "orders" ? "is-active" : ""} onClick={() => setSection("orders")}>
-            <span aria-hidden="true">▤</span> Incoming orders <b>{incomingOrders.length}</b>
+            <span aria-hidden="true">▤</span> Orders <b>{orders.length}</b>
+          </button>
+          <button className={section === "incoming" ? "is-active" : ""} onClick={() => setSection("incoming")}>
+            <span aria-hidden="true">◷</span> Incoming orders <b>{incomingOrders.length}</b>
           </button>
           <button className={section === "cancelled" ? "is-active" : ""} onClick={() => setSection("cancelled")}>
             <span aria-hidden="true">↩</span> Cancelled orders <b>{cancelledOrders.length}</b>
@@ -364,18 +447,28 @@ export default function AdminDashboard() {
             <span aria-hidden="true">▧</span> Products
           </button>
           <button className={section === "password" ? "is-active" : ""} onClick={() => setSection("password")}>
-            <span aria-hidden="true">⌑</span> Change password
+            <span aria-hidden="true">⌑</span> Account settings
           </button>
         </nav>
         <div className="admin-sidebar-bottom">
-          <div className="admin-user-chip"><span>{user.name?.[0]?.toUpperCase() || "A"}</span><div><strong>{user.name}</strong><small>{user.email}</small></div></div>
+          <button
+            type="button"
+            className="admin-user-chip"
+            aria-label="Manage account and password"
+            title="Manage account"
+            onClick={() => setSection("password")}
+          >
+            <span className="admin-user-avatar">{user.name?.[0]?.toUpperCase() || "A"}</span>
+            <span className="admin-user-details"><strong>{user.name}</strong><small>{user.email}</small></span>
+            <span className="admin-user-open" aria-hidden="true">›</span>
+          </button>
           <button className="admin-signout" onClick={handleLogout}><span aria-hidden="true">↪</span> Sign out</button>
         </div>
       </aside>
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div><span className="admin-muted">STORE MANAGEMENT</span><h1>{section === "password" ? "Change password" : section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Payment pending" : section === "delivered" ? "Delivered orders" : section === "orders" ? "Incoming orders" : section === "products" ? "Manage products" : "Dashboard overview"}</h1></div>
+          <div><span className="admin-muted">STORE MANAGEMENT</span><h1>{section === "password" ? "Account settings" : section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Payment pending" : section === "delivered" ? "Delivered orders" : section === "orders" ? "Orders" : section === "incoming" ? "Incoming orders" : section === "products" ? "Manage products" : "Dashboard overview"}</h1></div>
           <span className="admin-welcome">Welcome, {user.name}</span>
         </header>
 
@@ -395,6 +488,19 @@ export default function AdminDashboard() {
               {passwordMessage && <p className="admin-form-message" role="status">{passwordMessage}</p>}
               <button type="submit" disabled={savingPassword}>{savingPassword ? "Saving..." : "Change password"}</button>
             </form>
+            <div className="admin-account-switch">
+              <span className="admin-section-kicker">DASHBOARD ACCOUNT</span>
+              <h2>Sign in to another account</h2>
+              <p>Use an existing administrator account to switch dashboards. Customer accounts cannot access Store Dashboard.</p>
+              <form onSubmit={handleAdminAccountSwitch}>
+                <label htmlFor="admin-switch-email">Email address</label>
+                <input id="admin-switch-email" type="email" value={switchEmail} onChange={(event) => setSwitchEmail(event.target.value)} autoComplete="username" maxLength={254} required />
+                <label htmlFor="admin-switch-password">Password</label>
+                <PasswordInput id="admin-switch-password" autoComplete="current-password" value={switchPassword} onChange={(event) => setSwitchPassword(event.target.value)} required />
+                {switchAccountError && <p className="admin-form-message is-error" role="alert">{switchAccountError}</p>}
+                <button type="submit" disabled={switchingAccount}>{switchingAccount ? "Signing in..." : "Sign in to another account"}</button>
+              </form>
+            </div>
           </section>
         ) : section === "products" ? (
           <ProductManagement />
@@ -408,18 +514,21 @@ export default function AdminDashboard() {
               </div>
             )}
             <div className="admin-list-heading">
-              <div><span className="admin-section-kicker">{section === "cancelled" ? "ORDER REQUESTS" : section === "payment-pending" ? "REFUND TRACKING" : section === "delivered" ? "COMPLETED ORDERS" : "RECENT ACTIVITY"}</span><h2>{section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Pending refund payments" : section === "delivered" ? "Delivered orders" : section === "orders" ? "Orders to fulfil" : "Latest incoming orders"}</h2></div>
+              <div><span className="admin-section-kicker">{section === "orders" ? "ALL ORDERS" : section === "cancelled" ? "ORDER REQUESTS" : section === "payment-pending" ? "REFUND TRACKING" : section === "delivered" ? "COMPLETED ORDERS" : "RECENT ACTIVITY"}</span><h2>{section === "orders" ? "All orders" : section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Pending refund payments" : section === "delivered" ? "Delivered orders" : section === "incoming" ? "Orders to fulfil" : "Latest incoming orders"}</h2></div>
               {section === "overview" && <button type="button" onClick={() => setSection("orders")}>View all orders <span aria-hidden="true">→</span></button>}
             </div>
-            {deliveryActionError && <p className="admin-state is-error" role="alert">{deliveryActionError}</p>}
+            {orderActionError && <p className="admin-state is-error" role="alert">{orderActionError}</p>}
             {loading ? <p className="admin-state" role="status">Loading orders...</p>
               : ordersError ? <p className="admin-state is-error" role="alert">{ordersError}</p>
-                : content.length === 0 ? <p className="admin-state">{section === "payment-pending" ? "No refund payments are pending." : `No ${section === "cancelled" ? "cancelled orders" : section === "delivered" ? "delivered orders" : "incoming orders"} yet.`}</p>
+                : content.length === 0 ? <p className="admin-state">{section === "orders" ? "No orders yet." : section === "payment-pending" ? "No refund payments are pending." : `No ${section === "cancelled" ? "cancelled orders" : section === "delivered" ? "delivered orders" : "incoming orders"} yet.`}</p>
                   : <div className="admin-order-list">{(section === "overview" ? incomingOrders.slice(0, 5) : content).map((order) => <OrderCard
                     key={order.id}
                     order={order}
+                    builtInProducts={builtInProducts}
                     cancelled={cancelledOrders.includes(order)}
                     pendingPayment={section === "payment-pending"}
+                    onCancelOrder={cancelOrder}
+                    cancellingOrder={cancellingOrderId === order.id}
                     onMarkDelivered={markOrderAsDelivered}
                     markingDelivered={markingDeliveredId === order.id}
                   />)}</div>}

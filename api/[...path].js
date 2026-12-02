@@ -3,12 +3,20 @@ import Busboy from "busboy";
 import bcrypt from "bcryptjs";
 import { fileTypeFromBuffer } from "file-type";
 import { MongoClient } from "mongodb";
+import {
+  findMatchingDeliveryOffice,
+  formatDeliveryAddress,
+  getDeliveryAddressError,
+  getPostalCodeError,
+} from "../shared/deliveryAddress.js";
 
 const SESSION_COOKIE = "gcf_session";
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_FILE_SIZE = 3 * 1024 * 1024;
 const MAX_MULTIPART_SIZE = 4 * 1024 * 1024;
 const MAX_JSON_SIZE = 1024 * 1024;
+const POSTAL_LOOKUP_CACHE_TTL_MS = 15 * 60 * 1000;
+const postalLookupCache = new Map();
 const ALLOWED_IMAGE_TYPES = new Map([
   ["image/jpeg", "jpg"],
   ["image/png", "png"],
@@ -32,6 +40,55 @@ function sendJson(res, status, payload) {
 
 function fail(status, message) {
   throw new ApiError(status, message);
+}
+
+async function getDeliveryPostOffices(postalCode) {
+  const cached = postalLookupCache.get(postalCode);
+  if (cached && cached.expiresAt > Date.now()) return cached.offices;
+
+  let response;
+  try {
+    response = await fetch(`https://api.postalpincode.in/pincode/${postalCode}`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(6000),
+    });
+  } catch (error) {
+    console.error("Postal PIN lookup failed:", error.message);
+    fail(503, "PIN verification is temporarily unavailable. Please try again.");
+  }
+  if (!response.ok) fail(503, "PIN verification is temporarily unavailable. Please try again.");
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    fail(503, "PIN verification returned an invalid response. Please try again.");
+  }
+
+  const result = Array.isArray(payload) ? payload[0] : null;
+  if (result?.Status !== "Success" || !Array.isArray(result.PostOffice)) {
+    fail(422, "No postal records were found for this PIN code. Check the PIN and try again.");
+  }
+
+  const offices = result.PostOffice
+    .filter((office) => office && office.DeliveryStatus === "Delivery" && typeof office.Name === "string")
+    .map((office, index) => ({
+      id: `${index}`,
+      name: office.Name.trim(),
+      district: typeof office.District === "string" ? office.District.trim() : "",
+      block: typeof office.Block === "string" ? office.Block.trim() : "",
+      division: typeof office.Division === "string" ? office.Division.trim() : "",
+      state: typeof office.State === "string" ? office.State.trim() : "",
+      deliveryStatus: "Delivery",
+    }))
+    .filter((office) => office.name && office.state && (office.district || office.block || office.division));
+  if (!offices.length) {
+    fail(422, "This PIN code has no delivery post office listed. Check it or use another PIN code.");
+  }
+
+  if (postalLookupCache.size >= 500) postalLookupCache.clear();
+  postalLookupCache.set(postalCode, { offices, expiresAt: Date.now() + POSTAL_LOOKUP_CACHE_TTL_MS });
+  return offices;
 }
 
 function parsePath(req) {
@@ -456,6 +513,17 @@ async function routeRequest(req, res) {
 
   const collections = await getCollections();
 
+  if (path === "/address/validate-pin" && method === "POST") {
+    await requireUser(req, collections);
+    const body = await readJson(req);
+    const postalCode = requiredText(body.postalCode, "PIN code", 6);
+    const postalCodeError = getPostalCodeError(postalCode);
+    if (postalCodeError) fail(422, postalCodeError);
+    const offices = await getDeliveryPostOffices(postalCode);
+    sendJson(res, 200, { postalCode, offices });
+    return;
+  }
+
   const imageMatch = path.match(/^\/products\/images\/([^/]+)$/);
   if (imageMatch && method === "GET") {
     await productImage(res, collections, imageMatch[1]);
@@ -572,7 +640,13 @@ async function routeRequest(req, res) {
     const phone = requiredText(customer.phone, "Phone number", 24);
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length < 10 || phoneDigits.length > 15) fail(422, "Enter a valid phone number.");
-    const address = requiredText(customer.address, "Delivery address", 1000);
+    const addressError = getDeliveryAddressError(customer.address);
+    if (addressError) fail(422, addressError);
+    const deliveryOffices = await getDeliveryPostOffices(customer.address.postalCode.trim());
+    if (!findMatchingDeliveryOffice(customer.address, deliveryOffices)) {
+      fail(422, "The selected post office, city, and state do not match a delivery location for this PIN code.");
+    }
+    const address = formatDeliveryAddress(customer.address);
     const paymentMethod = body.paymentMethod;
     if (!["cod", "upi"].includes(paymentMethod)) fail(422, "Choose a valid payment method.");
 
@@ -797,6 +871,40 @@ async function routeRequest(req, res) {
     await completeDueRefunds(collections);
     const orders = await collections.orders.find({}).sort({ placedAt: -1 }).toArray();
     sendJson(res, 200, { orders: orders.map(orderDto) });
+    return;
+  }
+
+  const adminCancelMatch = path.match(/^\/admin\/orders\/([A-Za-z0-9-]+)\/cancel$/);
+  if (adminCancelMatch && method === "POST") {
+    await requireAdmin(req, collections);
+    const order = await collections.orders.findOne({ publicId: adminCancelMatch[1] });
+    if (!order) fail(404, "Order not found.");
+    if (order.status !== "Confirmed" || order.resolution) {
+      fail(409, "Only confirmed orders without an existing cancellation request can be cancelled.");
+    }
+
+    const cancelledAt = new Date();
+    const refundDueAt = order.paymentMethod === "upi" && order.paymentStatus === "Successful (demo)"
+      ? new Date(cancelledAt.getTime() + 24 * 60 * 60 * 1000)
+      : null;
+    const update = {
+      status: "Cancelled",
+      cancellationReason: "other",
+      customCancellationReason: "Cancelled by store admin.",
+      cancelledAt,
+      resolution: refundDueAt ? "refund" : null,
+      refundStatus: refundDueAt ? "pending" : null,
+      refundDueAt,
+    };
+    const result = await collections.orders.updateOne(
+      { _id: order._id, status: "Confirmed", resolution: null },
+      { $set: update }
+    );
+    if (result.modifiedCount !== 1) {
+      fail(409, "The order status changed. Refresh the dashboard and try again.");
+    }
+    const cancelledOrder = await collections.orders.findOne({ _id: order._id });
+    sendJson(res, 200, { order: orderDto(cancelledOrder) });
     return;
   }
 
