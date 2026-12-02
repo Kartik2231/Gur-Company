@@ -1,0 +1,2 @@
+backend/**
+scripts/migrate-mysql-to-mongodb.js

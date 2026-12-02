@@ -1,0 +1,90 @@
+import React, { useEffect, useState } from "react";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import "./App.css";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import Home from "./pages/Home";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import OurStory from "./pages/OurStory";
+import Blog, { BlogPost } from "./pages/Blog";
+import GurLife from "./pages/gurlife";
+import Login from "./pages/Login";
+import Customers from "./pages/Customers";
+import Shop from "./pages/Shop";
+import Recipes from "./pages/Recipes";
+import { WishlistPage, CartPage, ProfilePage, Guard } from "./pages/AccountPages";
+import { ProductPage, CheckoutPage } from "./pages/ProductPages";
+import GiftSet from "./pages/GiftSet";
+import SearchResults from "./pages/SearchResults";
+import { OrdersPage, CancelledOrdersPage, CancelledOrderDetailsPage, OrderDetailsPage, OrderCancellationPage } from "./pages/Orders";
+import Register from "./pages/Register";
+import AdminDashboard from "./pages/AdminDashboard";
+import { ProductProvider } from "./context/ProductContext";
+
+function CartToast() {
+  const { toast, authError } = useAuth();
+  if (!toast && !authError) return null;
+  if (authError) return <div className="cart-toast is-warning" role="alert" aria-live="assertive"><span>!</span>{authError}</div>;
+  const toastClass = toast.type === "warning" ? "is-warning" : toast.type === "removed" ? "is-removed" : "";
+  const icon = toast.type === "warning" ? "!" : toast.type === "removed" ? "−" : "✓";
+  const role = toast.type === "warning" ? "alert" : "status";
+  return <div className={`cart-toast ${toastClass}`} role={role} aria-live="polite"><span>{icon}</span>{toast.message}</div>;
+}
+
+function BackToTop() {
+  const [visible, setVisible] = useState(() => window.scrollY > 320);
+
+  useEffect(() => {
+    const updateVisibility = () => setVisible(window.scrollY > 320);
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => window.removeEventListener("scroll", updateVisibility);
+  }, []);
+
+  if (!visible) return null;
+  return <button className="back-to-top" type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
+  </button>;
+}
+
+function App() {
+  return <BrowserRouter>
+    <AuthProvider>
+      <ProductProvider>
+      <Header />
+      <CartToast />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/search" element={<SearchResults />} />
+        <Route path="/product/:id" element={<ProductPage />} />
+        <Route path="/checkout" element={<Guard><CheckoutPage /></Guard>} />
+        <Route path="/about" element={<About />} />
+        <Route path="/Contact" element={<Contact />} />
+        <Route path="/GurLife" element={<GurLife />} />
+        <Route path="/recipes" element={<Recipes />} />
+        <Route path="/our-story" element={<OurStory />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/customers" element={<Customers />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="/cart" element={<CartPage />} />
+        <Route path="/orders" element={<Guard><OrdersPage /></Guard>} />
+        <Route path="/orders/cancelled" element={<Guard><CancelledOrdersPage /></Guard>} />
+        <Route path="/orders/cancelled/:orderId" element={<Guard><CancelledOrderDetailsPage /></Guard>} />
+        <Route path="/orders/:orderId/cancel" element={<Guard><OrderCancellationPage /></Guard>} />
+        <Route path="/orders/:orderId" element={<Guard><OrderDetailsPage /></Guard>} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/admin" element={<Guard><AdminDashboard /></Guard>} />
+        <Route path="/GiftSet" element={<GiftSet />} />
+      </Routes>
+      <BackToTop />
+      <Footer />
+      </ProductProvider>
+    </AuthProvider>
+  </BrowserRouter>;
+}
+export default App;

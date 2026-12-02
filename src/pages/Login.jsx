@@ -1,0 +1,49 @@
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+export default function Login() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login, authLoading, authError } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setIsSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      navigate(location.state?.from || "/profile", { replace: true });
+    } catch (loginError) {
+      setError(loginError.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <main className="account-page account-auth-page">
+      <section className="account-card">
+        <span className="account-eyebrow">WELCOME TO FIELD TO FAMILY</span>
+        <h1>Login to your account</h1>
+        <p>Sign in to save favourites, manage your cart and view your profile.</p>
+        <form onSubmit={submit}>
+          <label htmlFor="login-email">Email address</label>
+          <input id="login-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email" autoComplete="email" required />
+          <label htmlFor="login-password">Password</label>
+          <input id="login-password" type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" required />
+          {(error || authError) && <small className="account-error" role="alert">{error || authError}</small>}
+          <button type="submit" className="account-primary" disabled={isSubmitting || authLoading}>
+            {isSubmitting ? "Signing in..." : "Login"}
+          </button>
+        </form>
+        <small className="account-note">New to The Gur Company? <Link to="/register" state={location.state}>Create an account</Link></small>
+        <Link to="/">← Continue shopping</Link>
+      </section>
+    </main>
+  );
+}
