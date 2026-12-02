@@ -1,3 +1,5 @@
+import { getPostalCountry } from "./postalCountries.js";
+
 const ADDRESS_FIELDS = [
   ["houseStreet", "house/building and street", 5, 200],
   ["locality", "locality or area", 2, 120, /[\p{L}]/u],
@@ -17,10 +19,19 @@ function normalizeLocation(value) {
     .trim();
 }
 
-export function getPostalCodeError(postalCode) {
-  return /^[1-9]\d{5}$/.test(cleanAddressPart(postalCode))
+export function getPostalCodeError(postalCode, countryCode) {
+  const normalizedCountryCode = cleanAddressPart(countryCode).toUpperCase();
+  const country = getPostalCountry(normalizedCountryCode);
+  if (!country) return "Select a country with postal-code verification.";
+
+  const value = cleanAddressPart(postalCode);
+  if (normalizedCountryCode === "IN") {
+    return /^[1-9]\d{5}$/.test(value) ? "" : "Enter a valid PIN code for India.";
+  }
+
+  return /^[A-Z0-9][A-Z0-9 -]{0,15}$/i.test(value)
     ? ""
-    : "Enter a valid 6-digit Indian PIN code.";
+    : "Enter a valid postal code for the selected country.";
 }
 
 export function getDeliveryAddressError(address) {
@@ -36,7 +47,13 @@ export function getDeliveryAddressError(address) {
     }
   }
 
-  return getPostalCodeError(address.postalCode);
+  const countryCode = cleanAddressPart(address.countryCode).toUpperCase();
+  const country = getPostalCountry(countryCode);
+  if (!country || address.country !== country.name) {
+    return "Select a valid delivery country.";
+  }
+
+  return getPostalCodeError(address.postalCode, countryCode);
 }
 
 export function formatDeliveryAddress(address) {
@@ -46,19 +63,22 @@ export function formatDeliveryAddress(address) {
     address.city,
     address.state,
     address.postalCode,
+    address.country,
   ].map(cleanAddressPart).join(", ");
 }
 
-export function findMatchingDeliveryOffice(address, offices) {
-  if (!Array.isArray(offices)) return null;
+export function findMatchingPostalLocation(address, locations) {
+  if (!Array.isArray(locations)) return null;
 
   const locality = normalizeLocation(address?.locality);
   const city = normalizeLocation(address?.city);
   const state = normalizeLocation(address?.state);
+  const countryCode = cleanAddressPart(address?.countryCode).toUpperCase();
   if (!locality || !city || !state) return null;
 
-  return offices.find((office) => office.deliveryStatus === "Delivery"
-    && normalizeLocation(office.name) === locality
-    && [office.district, office.block, office.division].some((value) => normalizeLocation(value) === city)
-    && normalizeLocation(office.state) === state) || null;
+  return locations.find((location) => location.countryCode === countryCode
+    && (!location.deliveryStatus || location.deliveryStatus === "Delivery")
+    && normalizeLocation(location.name) === locality
+    && [location.district, location.block, location.division].some((value) => normalizeLocation(value) === city)
+    && normalizeLocation(location.state) === state) || null;
 }

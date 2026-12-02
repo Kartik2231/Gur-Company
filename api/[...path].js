@@ -4,11 +4,12 @@ import bcrypt from "bcryptjs";
 import { fileTypeFromBuffer } from "file-type";
 import { MongoClient } from "mongodb";
 import {
-  findMatchingDeliveryOffice,
+  findMatchingPostalLocation,
   formatDeliveryAddress,
   getDeliveryAddressError,
   getPostalCodeError,
 } from "../shared/deliveryAddress.js";
+import { getPostalCountry } from "../shared/postalCountries.js";
 
 const SESSION_COOKIE = "gcf_session";
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
@@ -42,52 +43,79 @@ function fail(status, message) {
   throw new ApiError(status, message);
 }
 
-async function getDeliveryPostOffices(postalCode) {
-  const cached = postalLookupCache.get(postalCode);
+async function getPostalLocations(countryCode, postalCode) {
+  const cacheKey = `${countryCode}:${postalCode.toUpperCase()}`;
+  const cached = postalLookupCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached.offices;
 
   let response;
   try {
-    response = await fetch(`https://api.postalpincode.in/pincode/${postalCode}`, {
+    const lookupPostalCode = countryCode === "IN" ? postalCode : postalCode.toUpperCase();
+    const lookupUrl = countryCode === "IN"
+      ? `https://api.postalpincode.in/pincode/${encodeURIComponent(lookupPostalCode)}`
+      : `https://api.zippopotam.us/${countryCode.toLowerCase()}/${encodeURIComponent(lookupPostalCode)}`;
+    response = await fetch(lookupUrl, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(6000),
     });
   } catch (error) {
-    console.error("Postal PIN lookup failed:", error.message);
-    fail(503, "PIN verification is temporarily unavailable. Please try again.");
+    console.error("Postal code lookup failed:", error.message);
+    fail(503, "Postal-code verification is temporarily unavailable. Please try again.");
   }
-  if (!response.ok) fail(503, "PIN verification is temporarily unavailable. Please try again.");
+  if (response.status === 404) {
+    fail(422, "No postal records were found for this code in the selected country.");
+  }
+  if (!response.ok) fail(503, "Postal-code verification is temporarily unavailable. Please try again.");
 
   let payload;
   try {
     payload = await response.json();
   } catch {
-    fail(503, "PIN verification returned an invalid response. Please try again.");
+    fail(503, "Postal-code verification returned an invalid response. Please try again.");
   }
 
-  const result = Array.isArray(payload) ? payload[0] : null;
-  if (result?.Status !== "Success" || !Array.isArray(result.PostOffice)) {
-    fail(422, "No postal records were found for this PIN code. Check the PIN and try again.");
+  let offices;
+  if (countryCode === "IN") {
+    const result = Array.isArray(payload) ? payload[0] : null;
+    if (result?.Status !== "Success" || !Array.isArray(result.PostOffice)) {
+      fail(422, "No postal records were found for this code in the selected country.");
+    }
+
+    offices = result.PostOffice
+      .filter((office) => office && office.DeliveryStatus === "Delivery" && typeof office.Name === "string")
+      .map((office, index) => ({
+        id: `${index}`,
+        name: office.Name.trim(),
+        district: typeof office.District === "string" ? office.District.trim() : "",
+        block: typeof office.Block === "string" ? office.Block.trim() : "",
+        division: typeof office.Division === "string" ? office.Division.trim() : "",
+        state: typeof office.State === "string" ? office.State.trim() : "",
+        countryCode,
+        deliveryStatus: "Delivery",
+      }))
+      .filter((office) => office.name && office.state && (office.district || office.block || office.division));
+  } else {
+    if (payload?.["country abbreviation"] !== countryCode || !Array.isArray(payload.places)) {
+      fail(503, "Postal-code verification returned an invalid response. Please try again.");
+    }
+    offices = payload.places
+      .filter((place) => place && typeof place["place name"] === "string" && typeof place.state === "string")
+      .map((place, index) => ({
+        id: `${index}`,
+        name: place["place name"].trim(),
+        district: place["place name"].trim(),
+        state: place.state.trim(),
+        countryCode,
+      }))
+      .filter((office) => office.name && office.state);
   }
 
-  const offices = result.PostOffice
-    .filter((office) => office && office.DeliveryStatus === "Delivery" && typeof office.Name === "string")
-    .map((office, index) => ({
-      id: `${index}`,
-      name: office.Name.trim(),
-      district: typeof office.District === "string" ? office.District.trim() : "",
-      block: typeof office.Block === "string" ? office.Block.trim() : "",
-      division: typeof office.Division === "string" ? office.Division.trim() : "",
-      state: typeof office.State === "string" ? office.State.trim() : "",
-      deliveryStatus: "Delivery",
-    }))
-    .filter((office) => office.name && office.state && (office.district || office.block || office.division));
   if (!offices.length) {
-    fail(422, "This PIN code has no delivery post office listed. Check it or use another PIN code.");
+    fail(422, "No postal locations were found for this code in the selected country.");
   }
 
   if (postalLookupCache.size >= 500) postalLookupCache.clear();
-  postalLookupCache.set(postalCode, { offices, expiresAt: Date.now() + POSTAL_LOOKUP_CACHE_TTL_MS });
+  postalLookupCache.set(cacheKey, { offices, expiresAt: Date.now() + POSTAL_LOOKUP_CACHE_TTL_MS });
   return offices;
 }
 
@@ -513,14 +541,18 @@ async function routeRequest(req, res) {
 
   const collections = await getCollections();
 
-  if (path === "/address/validate-pin" && method === "POST") {
+  if (["/address/validate-pin", "/address/validate-postal-code"].includes(path) && method === "POST") {
     await requireUser(req, collections);
     const body = await readJson(req);
-    const postalCode = requiredText(body.postalCode, "PIN code", 6);
-    const postalCodeError = getPostalCodeError(postalCode);
+    const countryCode = path === "/address/validate-pin"
+      ? "IN"
+      : requiredText(body.countryCode, "Country", 2).toUpperCase();
+    if (!getPostalCountry(countryCode)) fail(422, "Select a country with postal-code verification.");
+    const postalCode = requiredText(body.postalCode, "Postal code", 16);
+    const postalCodeError = getPostalCodeError(postalCode, countryCode);
     if (postalCodeError) fail(422, postalCodeError);
-    const offices = await getDeliveryPostOffices(postalCode);
-    sendJson(res, 200, { postalCode, offices });
+    const offices = await getPostalLocations(countryCode, postalCode);
+    sendJson(res, 200, { countryCode, postalCode, offices });
     return;
   }
 
@@ -640,13 +672,22 @@ async function routeRequest(req, res) {
     const phone = requiredText(customer.phone, "Phone number", 24);
     const phoneDigits = phone.replace(/\D/g, "");
     if (phoneDigits.length < 10 || phoneDigits.length > 15) fail(422, "Enter a valid phone number.");
-    const addressError = getDeliveryAddressError(customer.address);
+    const deliveryAddress = {
+      ...customer.address,
+      countryCode: typeof customer.address.countryCode === "string"
+        ? customer.address.countryCode.trim().toUpperCase()
+        : "",
+    };
+    const addressError = getDeliveryAddressError(deliveryAddress);
     if (addressError) fail(422, addressError);
-    const deliveryOffices = await getDeliveryPostOffices(customer.address.postalCode.trim());
-    if (!findMatchingDeliveryOffice(customer.address, deliveryOffices)) {
-      fail(422, "The selected post office, city, and state do not match a delivery location for this PIN code.");
+    const deliveryOffices = await getPostalLocations(
+      deliveryAddress.countryCode,
+      deliveryAddress.postalCode.trim()
+    );
+    if (!findMatchingPostalLocation(deliveryAddress, deliveryOffices)) {
+      fail(422, "The selected locality, city, and region do not match the postal code and country.");
     }
-    const address = formatDeliveryAddress(customer.address);
+    const address = formatDeliveryAddress(deliveryAddress);
     const paymentMethod = body.paymentMethod;
     if (!["cod", "upi"].includes(paymentMethod)) fail(422, "Choose a valid payment method.");
 

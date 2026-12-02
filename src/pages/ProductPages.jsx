@@ -5,6 +5,7 @@ import { useProductCatalog } from "../context/ProductContext";
 import { apiRequest } from "../services/api";
 import { gurProducts } from "./gurlife";
 import { getDeliveryAddressError, getPostalCodeError } from "../../shared/deliveryAddress.js";
+import { getPostalCountry, POSTAL_COUNTRIES } from "../../shared/postalCountries.js";
 
 const DEMO_UPI_ID = "thegurcompany@upi";
 
@@ -180,6 +181,7 @@ export function CheckoutPage() {
   const [postalCodeError, setPostalCodeError] = useState("");
   const [postalOffices, setPostalOffices] = useState([]);
   const [verifiedPostalCode, setVerifiedPostalCode] = useState("");
+  const [verifiedCountryCode, setVerifiedCountryCode] = useState("");
   const [selectedPostalOfficeId, setSelectedPostalOfficeId] = useState("");
   const [isVerifyingPostalCode, setIsVerifyingPostalCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -190,16 +192,38 @@ export function CheckoutPage() {
     locality: "",
     city: "",
     state: "",
+    countryCode: "IN",
+    country: getPostalCountry("IN").name,
     postalCode: "",
   });
   const total = items.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.qty) || 1), 0);
   const update = (field, value) => setCustomer(current => ({ ...current, [field]: value }));
-  const isPostalCodeVerified = verifiedPostalCode === customer.postalCode.trim() && postalOffices.length > 0;
+  const isPostalCodeVerified = verifiedCountryCode === customer.countryCode
+    && verifiedPostalCode === customer.postalCode.trim()
+    && postalOffices.length > 0;
+  const changeCountry = (countryCode) => {
+    const country = getPostalCountry(countryCode);
+    if (!country) return;
+    setCustomer(current => ({
+      ...current,
+      countryCode,
+      country: country.name,
+      postalCode: "",
+      locality: "",
+      city: "",
+      state: "",
+    }));
+    setPostalCodeError("");
+    setPostalOffices([]);
+    setVerifiedPostalCode("");
+    setVerifiedCountryCode("");
+    setSelectedPostalOfficeId("");
+  };
   const verifyPostalCode = async () => {
     setPostalCodeError("");
     setCheckoutError("");
     const postalCode = customer.postalCode.trim();
-    const postalError = getPostalCodeError(postalCode);
+    const postalError = getPostalCodeError(postalCode, customer.countryCode);
     if (postalError) {
       setPostalCodeError(postalError);
       return;
@@ -208,18 +232,20 @@ export function CheckoutPage() {
     setIsVerifyingPostalCode(true);
     setPostalOffices([]);
     setVerifiedPostalCode("");
+    setVerifiedCountryCode("");
     setSelectedPostalOfficeId("");
     setCustomer(current => ({ ...current, locality: "", city: "", state: "" }));
     try {
-      const { offices } = await apiRequest("/api/address/validate-pin", {
+      const { offices, countryCode } = await apiRequest("/api/address/validate-postal-code", {
         method: "POST",
-        body: JSON.stringify({ postalCode }),
+        body: JSON.stringify({ countryCode: customer.countryCode, postalCode }),
       });
       if (!Array.isArray(offices) || offices.length === 0) {
-        throw new Error("No delivery post offices were returned for this PIN code.");
+        throw new Error("No postal locations were returned for this code.");
       }
       setPostalOffices(offices);
       setVerifiedPostalCode(postalCode);
+      setVerifiedCountryCode(countryCode);
       if (offices.length === 1) {
         const [office] = offices;
         setSelectedPostalOfficeId(office.id);
@@ -257,10 +283,12 @@ export function CheckoutPage() {
       locality: customer.locality,
       city: customer.city,
       state: customer.state,
+      countryCode: customer.countryCode,
+      country: customer.country,
       postalCode: customer.postalCode,
     };
     if (!isPostalCodeVerified || !selectedPostalOfficeId) {
-      setCheckoutError("Verify the PIN code and select a delivery post office before placing your order.");
+      setCheckoutError("Verify the postal code and select a matching location before placing your order.");
       return;
     }
     const addressError = getDeliveryAddressError(deliveryAddress);
@@ -326,28 +354,32 @@ export function CheckoutPage() {
     {!items.length ? <section className="checkout-empty"><h2>Your cart is empty</h2><Link to="/shop">Explore products</Link></section> : <div className="checkout-layout">
       <section className="checkout-panel"><h2>Delivery details</h2>
         <label>Full name<input value={customer.name} onChange={e => update("name", e.target.value)} placeholder="Your name" required /></label>
-        <label>Phone number<input value={customer.phone} onChange={e => update("phone", e.target.value)} placeholder="10-digit mobile number" required /></label>
+        <label>Phone number<input value={customer.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" maxLength={24} placeholder="Include country code if needed" required /></label>
         <label>House / building and street<input value={customer.houseStreet} onChange={e => update("houseStreet", e.target.value)} autoComplete="address-line1" maxLength={200} placeholder="House number, building, street" required /></label>
-        <label>PIN code (India)<input value={customer.postalCode} onChange={event => {
-          const postalCode = event.target.value.replace(/\D/g, "").slice(0, 6);
+        <label>Country<select value={customer.countryCode} onChange={event => changeCountry(event.target.value)} disabled={isVerifyingPostalCode} required>
+          {POSTAL_COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}
+        </select></label>
+        <label>Postal code<input value={customer.postalCode} onChange={event => {
+          const postalCode = event.target.value.slice(0, 16);
           setCustomer(current => ({ ...current, postalCode, locality: "", city: "", state: "" }));
           setPostalCodeError("");
           setPostalOffices([]);
           setVerifiedPostalCode("");
+          setVerifiedCountryCode("");
           setSelectedPostalOfficeId("");
-        }} inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="6-digit PIN code" disabled={isVerifyingPostalCode} required /></label>
+        }} inputMode={customer.countryCode === "IN" ? "numeric" : "text"} autoComplete="postal-code" maxLength={16} placeholder={customer.countryCode === "IN" ? "6-digit PIN code" : "Postal code for selected country"} disabled={isVerifyingPostalCode} required /></label>
         <button className="checkout-pin-verify" type="button" onClick={verifyPostalCode} disabled={isVerifyingPostalCode}>
-          {isVerifyingPostalCode ? "Checking PIN..." : isPostalCodeVerified ? "Check PIN again" : "Verify PIN code"}
+          {isVerifyingPostalCode ? "Checking..." : isPostalCodeVerified ? "Check postal code again" : "Verify postal code"}
         </button>
         {postalCodeError && <p className="account-error" role="alert">{postalCodeError}</p>}
-        {isPostalCodeVerified && <p className="checkout-address-status" role="status">PIN found. Select the matching delivery post office.</p>}
-        <label>Delivery post office / locality<select value={selectedPostalOfficeId} onChange={event => selectPostalOffice(event.target.value)} disabled={!isPostalCodeVerified} required>
-          <option value="">{isPostalCodeVerified ? "Select a delivery post office" : "Verify the PIN code first"}</option>
+        {isPostalCodeVerified && <p className="checkout-address-status" role="status">Postal code found. Select the matching location.</p>}
+        <label>Postal location / locality<select value={selectedPostalOfficeId} onChange={event => selectPostalOffice(event.target.value)} disabled={!isPostalCodeVerified} required>
+          <option value="">{isPostalCodeVerified ? "Select a matching location" : "Verify the postal code first"}</option>
           {postalOffices.map(office => <option key={office.id} value={office.id}>{office.name} · {office.district || office.block || office.division}, {office.state}</option>)}
         </select></label>
-        <label>City / district<input value={customer.city} autoComplete="address-level2" placeholder="Set by the postal lookup" readOnly required /></label>
-        <label>State<input value={customer.state} autoComplete="address-level1" placeholder="Set by the postal lookup" readOnly required /></label>
-        <p className="checkout-address-hint">The PIN, delivery post office, city and state are matched against postal records. The house/street number still needs to be accurate; the lookup cannot verify an individual building.</p>
+        <label>City<input value={customer.city} autoComplete="address-level2" placeholder="Set by the postal lookup" readOnly required /></label>
+        <label>State / region<input value={customer.state} autoComplete="address-level1" placeholder="Set by the postal lookup" readOnly required /></label>
+        <p className="checkout-address-hint">Postal lookup is available for the countries in the list and matches the code to its country and location. This does not confirm Gur Company shipping availability, and the lookup cannot verify an individual house or street number.</p>
         <h2 className="checkout-payment-title">Payment method</h2>
         <label className={`checkout-payment-option ${method === "cod" ? "selected" : ""}`}><input type="radio" name="payment-method" checked={method === "cod"} onChange={() => { setMethod("cod"); setUpiError(""); }} /> Cash on Delivery <span>Pay when your order arrives</span></label>
         <label className={`checkout-payment-option ${method === "upi" ? "selected" : ""}`}><input type="radio" name="payment-method" checked={method === "upi"} onChange={() => { setMethod("upi"); setUpiError(""); }} /> UPI <span>Enter your UPI ID to continue</span></label>

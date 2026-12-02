@@ -34,7 +34,7 @@ The app now starts with MongoDB data only. Existing accounts, orders, and admin-
 - Sign-in uses an HTTP-only, same-site cookie backed by expiring MongoDB sessions.
 - Admin routes check the user's `role` on the server. New registrations are customers.
 - Orders keep their item and price snapshots.
-- Order creation requires a structured Indian delivery address and rechecks the PIN, delivery post office, district/city, and state against a postal directory. Only the PIN is sent to that provider; the street/building number is not independently verified.
+- Order creation requires a structured delivery address for a supported country and rechecks its postal code, selected location, city, and region against a country-specific postal directory. Only the country and postal code are sent to the lookup provider; the street/building number is not independently verified.
 - Admins can cancel confirmed orders; successful demo UPI orders are marked for a pending demo refund.
 - Product visibility hides and restores products without deleting their data.
 - UPI, payment, and refund completion are demo flows. No real payment is collected or refunded. A refund is marked complete on the first order API read after its 24-hour due time.
@@ -48,12 +48,14 @@ The app now starts with MongoDB data only. Existing accounts, orders, and admin-
 - `GET /api/auth/me`
 - `POST /api/auth/logout`
 - `GET /api/orders`
-- `POST /api/address/validate-pin` (authenticated; returns delivery post offices matching the PIN)
+- `POST /api/address/validate-postal-code` (authenticated; checks the postal code against the selected country and returns matching locations)
 - `POST /api/orders`
 - `GET /api/orders/{orderId}`
 - `POST /api/orders/{orderId}/cancellation`
 - `GET /api/admin/orders` (admin only)
 - `POST /api/admin/orders/{orderId}/cancel` (admin only; confirmed orders only)
+
+Checkout postal lookups use India Post for India and Zippopotam.us for the other listed countries. The country selector is limited to countries supported by that lookup data; a matching postal location does not confirm Gur Company shipping serviceability.
 - `POST /api/admin/orders/{orderId}/delivery` (admin only)
 - `POST /api/admin/password` (admin only)
 - `GET /api/admin/products` (admin only)
