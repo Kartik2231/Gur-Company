@@ -6,7 +6,6 @@ import call from '../assets/call.png'
 import envelop from '../assets/envelop.png'
 import gps from '../assets/gps.png'
 import { Link } from 'react-router-dom';
-import GiftSet from '../pages/GiftSet';
 function Footer() {
     return (
         <footer>
@@ -69,10 +68,10 @@ function Footer() {
                             <a href="#">Recipes</a>
                         </li>
                         <li>
-                            <a href="#">Privacy Policy</a>
+                            <Link to="/privacy-policy">Privacy Policy</Link>
                         </li>
                         <li>
-                            <a href="#">Terms & Conditions</a>
+                            <Link to="/terms-and-conditions">Terms & Conditions</Link>
                         </li>
                     </ul>
 
@@ -83,16 +82,15 @@ function Footer() {
                     <ul>
                         <li>
                             <img src={call} alt="" />
-                            <a href="#"> +91 8297 966 777</a>
+                            <span>[Add public support phone]</span>
                         </li>
                         <li>
                             <img src={envelop} alt="" />
-                            <a href="#">support@thegurcompany</a>
+                            <span>[Add public support email]</span>
                         </li>
                         <li>
                             <img src={gps} alt="" />
-                            <a href="#">175 Elizaberth Ave Str, San Jose,
-                                CA, 90025</a>
+                            <span>[Add business address]</span>
                         </li>
                     </ul>
 

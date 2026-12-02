@@ -7,6 +7,7 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [showAdminSetupHint, setShowAdminSetupHint] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { adminLogin, authLoading, user } = useAuth();
   const navigate = useNavigate();
@@ -20,12 +21,15 @@ export default function AdminLogin() {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    setShowAdminSetupHint(false);
     setIsSubmitting(true);
     try {
       await adminLogin(email.trim(), password);
       navigate("/admin", { replace: true });
     } catch (loginError) {
-      setError(loginError.status === 401
+      const isUnauthorized = loginError.status === 401;
+      setShowAdminSetupHint(isUnauthorized);
+      setError(isUnauthorized
         ? "Invalid email or password, or this account does not have administrator access."
         : loginError.message);
     } finally {
@@ -60,6 +64,9 @@ export default function AdminLogin() {
             required
           />
           {error && <small className="account-error" role="alert">{error}</small>}
+          {showAdminSetupHint && <small className="account-note admin-login-help">
+            New accounts start as customers. To use the dashboard, this account must have the <code>admin</code> role in the same database used by this deployment. Then sign in with the password you registered.
+          </small>}
           <button type="submit" className="account-primary" disabled={isSubmitting || authLoading}>
             {isSubmitting ? "Signing in..." : "Sign in to dashboard"}
           </button>

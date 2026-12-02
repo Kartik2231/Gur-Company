@@ -22,6 +22,8 @@ import { OrdersPage, CancelledOrdersPage, CancelledOrderDetailsPage, OrderDetail
 import Register from "./pages/Register";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
 import { ProductProvider } from "./context/ProductContext";
 
 function CartToast() {
@@ -93,6 +95,8 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         <Route path="/GiftSet" element={<GiftSet />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
       </Routes>
       <BackToTop />
       <Footer />

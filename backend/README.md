@@ -6,8 +6,9 @@ The website's active Node.js API uses MongoDB Atlas as its only database. Vercel
 
 1. Create a MongoDB Atlas database and a database user with read/write access to that database.
 2. Copy `.env.example` to `.env.local` for local development and set `MONGODB_URI`, `MONGODB_DATABASE`, and `DEMO_UPI_ID`. Never commit `.env.local` or paste database credentials into source code.
-3. Add the same variables in the Vercel project's **Settings → Environment Variables** for Production and Preview.
-4. Deploy the project root. Vercel uses `vercel.json` to build `dist` and route the Node API. The project requires Node 22.
+3. Use the Production values in Vercel as the source of truth: set the same `MONGODB_URI` and `MONGODB_DATABASE` in `.env.local`, then configure those variables in the Vercel project's **Settings → Environment Variables** for Production and Preview. The URI must point to the same Atlas cluster, and the database name must match exactly, including capitalization. If `MONGODB_DATABASE` is unset, the API defaults to `gur-company`.
+4. Restart the local Vite server after changing `.env.local`, and redeploy after changing Vercel environment variables. Local changes will then affect the live database too, so treat local testing as production data.
+5. Deploy the project root. Vercel uses `vercel.json` to build `dist` and route the Node API. The project requires Node 22.
 
 Vercel serverless functions do not have persistent local storage, so uploaded images are stored in MongoDB rather than on the function filesystem. Product and cancellation evidence uploads accept JPEG, PNG, and WebP images up to 3 MB to stay within Vercel's request-size limit.
 

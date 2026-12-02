@@ -32,6 +32,11 @@ export function ProductPage() {
 
   if (!product) return <main className="account-page"><section className="account-wide"><h1>Product not found</h1><Link to="/shop">Back to Shop</Link></section></main>;
 
+  const includedProducts = Array.isArray(product.includedProductIds)
+    ? product.includedProductIds
+      .map(includedId => catalogue.find(item => String(item.id) === String(includedId)))
+      .filter(Boolean)
+    : [];
   const saved = wishlist.some(item => String(item.id) === String(product.id));
   const image = product.image;
   const gallery = product.images?.length ? product.images : [image].filter(Boolean);
@@ -51,7 +56,7 @@ export function ProductPage() {
     setZoomOrigin(`${x}% ${y}%`);
   };
 
-  return <main className="product-detail-page pd-page">
+  return <main className={`product-detail-page pd-page ${includedProducts.length ? "pd-gift-set-page" : ""}`}>
     <div className="product-detail-breadcrumb pd-breadcrumb">
       <Link to="/">⌂ Home</Link><span>›</span><Link to="/shop">Shop</Link><span>›</span><span>{product.name}</span>
     </div>
@@ -110,6 +115,20 @@ export function ProductPage() {
           {product.tag && <span className="pd-offer-tag">{product.tag}</span>}
         </div>
         <p className="product-detail-description pd-description">{product.description || "Discover the traditional taste of gur, made for everyday use."}</p>
+
+        {includedProducts.length > 0 && <section className="pd-gift-contents" aria-labelledby="pd-gift-contents-title">
+          <div className="pd-gift-contents-heading">
+            <span>CURATED TOGETHER</span>
+            <h2 id="pd-gift-contents-title">Inside this set</h2>
+          </div>
+          <ul>
+            {includedProducts.map((item, index) => <li key={item.id}>
+              <span className="pd-gift-item-number">0{index + 1}</span>
+              <img src={item.image} alt="" loading="lazy" />
+              <strong>{item.name}</strong>
+            </li>)}
+          </ul>
+        </section>}
 
         <div className="pd-purchase-row">
           <div className="pd-quantity" aria-label="Quantity selector">
