@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import Home from './Home';
 import arrow from '../assets/arrow.png'
 import honey from '../assets/honey-image.png'
-import plant from '../assets/Plant.png'
+import plant from '../assets/plant.png'
 import security from '../assets/security.png'
 import heart from '../assets/heart.png'
 import group from '../assets/group.png'

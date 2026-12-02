@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from "react";
 import logo from '../assets/The Gur Company Round Sticker Transparent 3.png';
 import searchicon from '../assets/search-icon.png';
-import wishlistIcon from '../assets/icon.png';
-import cartIcon from '../assets/icon(1).png';
-import profileIcon from '../assets/icon.svg';
+import wishlistIcon from '../assets/wishlist.png';
+import cartIcon from '../assets/uil_cart.png';
+import profileIcon from '../assets/Icon.svg';
 // import profile from '../assets/icon.svg';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
