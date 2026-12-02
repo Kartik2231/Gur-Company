@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -35,13 +36,14 @@ export default function Login() {
           <label htmlFor="login-email">Email address</label>
           <input id="login-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email" autoComplete="email" required />
           <label htmlFor="login-password">Password</label>
-          <input id="login-password" type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" required />
+          <PasswordInput id="login-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="Enter your password" autoComplete="current-password" required />
           {(error || authError) && <small className="account-error" role="alert">{error || authError}</small>}
           <button type="submit" className="account-primary" disabled={isSubmitting || authLoading}>
             {isSubmitting ? "Signing in..." : "Login"}
           </button>
         </form>
         <small className="account-note">New to The Gur Company? <Link to="/register" state={location.state}>Create an account</Link></small>
+        <small className="account-note"><Link to="/admin/login">Admin sign in</Link></small>
         <Link to="/">← Continue shopping</Link>
       </section>
     </main>

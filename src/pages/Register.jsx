@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import PasswordInput from "../components/PasswordInput";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -38,7 +39,7 @@ export default function Register() {
           <label htmlFor="register-email">Email address</label>
           <input id="register-email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="Enter your email" autoComplete="email" maxLength={254} required />
           <label htmlFor="register-password">Password</label>
-          <input id="register-password" type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} maxLength={200} required />
+          <PasswordInput id="register-password" value={password} onChange={event => setPassword(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} maxLength={200} required />
           {(error || authError) && <small className="account-error" role="alert">{error || authError}</small>}
           <button type="submit" className="account-primary" disabled={isSubmitting || authLoading}>
             {isSubmitting ? "Creating account..." : "Create account"}

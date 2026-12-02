@@ -5702,6 +5702,10 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   font-size: 14px;
 }
 
+.admin-password-card .password-input-wrap {
+  margin-bottom: 0;
+}
+
 .back-to-top {
   position: fixed;
   right: 24px;
@@ -7020,6 +7024,47 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   background: #fff;
   font: inherit;
   margin-bottom: 8px
+}
+
+.password-input-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+.password-input-wrap input {
+  padding-right: 48px;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 5px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #70462d;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.password-visibility-toggle:hover {
+  background: rgba(112, 70, 45, .08);
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 2px solid #a95320;
+  outline-offset: 2px;
+}
+
+.password-visibility-toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 .account-primary,

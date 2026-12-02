@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import "./App.css";
 import Header from "./components/Header";
@@ -21,6 +21,7 @@ import SearchResults from "./pages/SearchResults";
 import { OrdersPage, CancelledOrdersPage, CancelledOrderDetailsPage, OrderDetailsPage, OrderCancellationPage } from "./pages/Orders";
 import Register from "./pages/Register";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminLogin from "./pages/AdminLogin";
 import { ProductProvider } from "./context/ProductContext";
 
 function CartToast() {
@@ -46,6 +47,17 @@ function BackToTop() {
   return <button className="back-to-top" type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
   </button>;
+}
+
+function AdminRoute({ children }) {
+  const { user, authLoading } = useAuth();
+  const location = useLocation();
+
+  if (authLoading) return <main className="account-page account-auth-page"><section className="account-card"><p role="status">Checking your account...</p></section></main>;
+  if (!user || user.role !== "admin") {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  }
+  return children;
 }
 
 function App() {
@@ -78,7 +90,8 @@ function App() {
         <Route path="/orders/:orderId/cancel" element={<Guard><OrderCancellationPage /></Guard>} />
         <Route path="/orders/:orderId" element={<Guard><OrderDetailsPage /></Guard>} />
         <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/admin" element={<Guard><AdminDashboard /></Guard>} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         <Route path="/GiftSet" element={<GiftSet />} />
       </Routes>
       <BackToTop />

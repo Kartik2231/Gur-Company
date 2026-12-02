@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { useProductCatalog } from "../context/ProductContext";
 import { apiRequest } from "../services/api";
 import logo from "../assets/The Gur Company Round Sticker Transparent 3.png";
+import PasswordInput from "../components/PasswordInput";
 
 const money = (value) => new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -384,9 +385,12 @@ export default function AdminDashboard() {
             <h2>Update your password</h2>
             <p>Enter your current password, then choose a new password with at least 8 characters.</p>
             <form onSubmit={handlePasswordChange}>
-              <label>Current password<input type="password" autoComplete="current-password" value={password.currentPassword} onChange={(event) => setPassword({ ...password, currentPassword: event.target.value })} required /></label>
-              <label>New password<input type="password" autoComplete="new-password" minLength={8} value={password.newPassword} onChange={(event) => setPassword({ ...password, newPassword: event.target.value })} required /></label>
-              <label>Confirm new password<input type="password" autoComplete="new-password" minLength={8} value={password.confirmPassword} onChange={(event) => setPassword({ ...password, confirmPassword: event.target.value })} required /></label>
+              <label htmlFor="admin-current-password">Current password</label>
+              <PasswordInput id="admin-current-password" autoComplete="current-password" value={password.currentPassword} onChange={(event) => setPassword({ ...password, currentPassword: event.target.value })} required />
+              <label htmlFor="admin-new-password">New password</label>
+              <PasswordInput id="admin-new-password" autoComplete="new-password" minLength={8} value={password.newPassword} onChange={(event) => setPassword({ ...password, newPassword: event.target.value })} required />
+              <label htmlFor="admin-confirm-password">Confirm new password</label>
+              <PasswordInput id="admin-confirm-password" autoComplete="new-password" minLength={8} value={password.confirmPassword} onChange={(event) => setPassword({ ...password, confirmPassword: event.target.value })} required />
               {passwordError && <p className="admin-form-message is-error" role="alert">{passwordError}</p>}
               {passwordMessage && <p className="admin-form-message" role="status">{passwordMessage}</p>}
               <button type="submit" disabled={savingPassword}>{savingPassword ? "Saving..." : "Change password"}</button>

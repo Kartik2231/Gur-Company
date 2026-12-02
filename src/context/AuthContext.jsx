@@ -89,6 +89,16 @@ export function AuthProvider({ children }) {
     return authenticatedUser;
   };
 
+  const adminLogin = async (email, password) => {
+    const { user: authenticatedUser } = await apiRequest("/api/auth/admin-login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    setAuthError("");
+    setUser(authenticatedUser);
+    return authenticatedUser;
+  };
+
   const register = async (details) => {
     const { user: authenticatedUser } = await apiRequest("/api/auth/register", {
       method: "POST",
@@ -201,6 +211,7 @@ export function AuthProvider({ children }) {
     authLoading,
     authError,
     login,
+    adminLogin,
     register,
     logout,
     cart,

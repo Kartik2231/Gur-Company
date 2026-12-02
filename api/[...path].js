@@ -505,7 +505,8 @@ async function routeRequest(req, res) {
     return;
   }
 
-  if (path === "/auth/login" && method === "POST") {
+  const isAdminLogin = path === "/auth/admin-login";
+  if ((path === "/auth/login" || isAdminLogin) && method === "POST") {
     const body = await readJson(req);
     const email = requiredText(body.email, "Email", 254).toLowerCase();
     const password = body.password;
@@ -518,6 +519,10 @@ async function routeRequest(req, res) {
     if (!user || !await bcrypt.compare(password, storedHash)) {
       fail(401, "Invalid email or password.");
     }
+    if (isAdminLogin && user.role !== "admin") {
+      fail(401, "Invalid email or password.");
+    }
+
     const lastLoginAt = new Date();
     const passwordHash = String(user.passwordHash).startsWith("$2y$")
       ? await bcrypt.hash(password, 12)
