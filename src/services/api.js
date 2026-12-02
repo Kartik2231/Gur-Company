@@ -31,7 +31,15 @@ export async function apiRequest(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new ApiError(payload.error || `The request failed (${response.status}).`, response.status);
+    const error = payload && typeof payload === "object" ? payload.error : null;
+    const message = typeof error === "string" && error.trim()
+      ? error
+      : typeof error?.message === "string" && error.message.trim()
+        ? error.message
+        : typeof payload?.message === "string" && payload.message.trim()
+          ? payload.message
+          : `The request failed (${response.status}).`;
+    throw new ApiError(message, response.status);
   }
 
   return payload;
