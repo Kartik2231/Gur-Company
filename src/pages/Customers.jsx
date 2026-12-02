@@ -1,6 +1,6 @@
 import arrow from '../assets/arrow.png'
 import { useEffect, useRef, useState } from 'react';
-import priyasharma from '../assets/Priya-sharma.jpg'
+import priyasharma from '../assets/priya-sharma.jpg'
 import rahulmehta from '../assets/rahul-mehta.jpeg'
 import nehakapoor from '../assets/neha-kapoor.jpeg'
 import caretdown from '../assets/CaretDown.png'
