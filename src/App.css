@@ -10901,11 +10901,13 @@ header.account-route-header .nav-submenu {
 .checkout-pin-verify {
   min-height: 42px;
   margin: -4px 0 10px;
+  padding: 10px 20px;
   border: 1px solid #e1bb90;
   border-radius: 11px;
   background: #fff4e3;
   color: #8a421b;
-  font: inherit;
+  font-family: 'Inter';
+  text-transform: capitalize;
   font-size: 12px;
   font-weight: 750;
   cursor: pointer;
