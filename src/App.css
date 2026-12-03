@@ -6469,16 +6469,21 @@ header.on-scroll .container nav ul li .nav-dropdown-trigger .dropdown-arrow {
   cursor: wait;
 }
 
-.admin-account-switch {
-  margin-top: 30px;
-  padding-top: 24px;
-  border-top: 1px solid #efdfcb;
+.admin-account-switch-card {
+  max-width: 620px;
+  padding: 26px;
 }
 
-.admin-account-switch>p {
+.admin-account-switch-card>p {
   color: #816a57;
   font-size: 13px;
   line-height: 1.6;
+}
+
+.admin-account-switch-card form {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
 }
 
 .admin-form-message {

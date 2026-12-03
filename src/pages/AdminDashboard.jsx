@@ -454,9 +454,9 @@ export default function AdminDashboard() {
           <button
             type="button"
             className="admin-user-chip"
-            aria-label="Manage account and password"
-            title="Manage account"
-            onClick={() => setSection("password")}
+            aria-label="Switch dashboard account"
+            title="Switch dashboard account"
+            onClick={() => setSection("account-switch")}
           >
             <span className="admin-user-avatar">{user.name?.[0]?.toUpperCase() || "A"}</span>
             <span className="admin-user-details"><strong>{user.name}</strong><small>{user.email}</small></span>
@@ -468,7 +468,7 @@ export default function AdminDashboard() {
 
       <section className="admin-main">
         <header className="admin-topbar">
-          <div><span className="admin-muted">STORE MANAGEMENT</span><h1>{section === "password" ? "Account settings" : section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Payment pending" : section === "delivered" ? "Delivered orders" : section === "orders" ? "Orders" : section === "incoming" ? "Incoming orders" : section === "products" ? "Manage products" : "Dashboard overview"}</h1></div>
+          <div><span className="admin-muted">STORE MANAGEMENT</span><h1>{section === "password" ? "Account settings" : section === "account-switch" ? "Switch dashboard account" : section === "cancelled" ? "Cancelled orders" : section === "payment-pending" ? "Payment pending" : section === "delivered" ? "Delivered orders" : section === "orders" ? "Orders" : section === "incoming" ? "Incoming orders" : section === "products" ? "Manage products" : "Dashboard overview"}</h1></div>
           <span className="admin-welcome">Welcome, {user.name}</span>
         </header>
 
@@ -488,19 +488,20 @@ export default function AdminDashboard() {
               {passwordMessage && <p className="admin-form-message" role="status">{passwordMessage}</p>}
               <button type="submit" disabled={savingPassword}>{savingPassword ? "Saving..." : "Change password"}</button>
             </form>
-            <div className="admin-account-switch">
-              <span className="admin-section-kicker">DASHBOARD ACCOUNT</span>
-              <h2>Sign in to another account</h2>
-              <p>Use an existing administrator account to switch dashboards. Customer accounts cannot access Store Dashboard.</p>
-              <form onSubmit={handleAdminAccountSwitch}>
-                <label htmlFor="admin-switch-email">Email address</label>
-                <input id="admin-switch-email" type="email" value={switchEmail} onChange={(event) => setSwitchEmail(event.target.value)} autoComplete="username" maxLength={254} required />
-                <label htmlFor="admin-switch-password">Password</label>
-                <PasswordInput id="admin-switch-password" autoComplete="current-password" value={switchPassword} onChange={(event) => setSwitchPassword(event.target.value)} required />
-                {switchAccountError && <p className="admin-form-message is-error" role="alert">{switchAccountError}</p>}
-                <button type="submit" disabled={switchingAccount}>{switchingAccount ? "Signing in..." : "Sign in to another account"}</button>
-              </form>
-            </div>
+          </section>
+        ) : section === "account-switch" ? (
+          <section className="admin-password-card admin-account-switch-card">
+            <span className="admin-section-kicker">DASHBOARD ACCOUNT</span>
+            <h2>Sign in to another account</h2>
+            <p>Use an existing administrator account to switch dashboards. Customer accounts cannot access Store Dashboard.</p>
+            <form onSubmit={handleAdminAccountSwitch}>
+              <label htmlFor="admin-switch-email">Email address</label>
+              <input id="admin-switch-email" type="email" value={switchEmail} onChange={(event) => setSwitchEmail(event.target.value)} autoComplete="username" maxLength={254} required />
+              <label htmlFor="admin-switch-password">Password</label>
+              <PasswordInput id="admin-switch-password" autoComplete="current-password" value={switchPassword} onChange={(event) => setSwitchPassword(event.target.value)} required />
+              {switchAccountError && <p className="admin-form-message is-error" role="alert">{switchAccountError}</p>}
+              <button type="submit" disabled={switchingAccount}>{switchingAccount ? "Signing in..." : "Sign in to another account"}</button>
+            </form>
           </section>
         ) : section === "products" ? (
           <ProductManagement />
