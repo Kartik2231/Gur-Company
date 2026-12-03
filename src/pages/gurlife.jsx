@@ -3,22 +3,7 @@ import { useAuth, useRequireLogin } from "../context/AuthContext";
 import arrow from '../assets/arrow.png'
 import gurimage from '../assets/gur-image.jpeg'
 import rotatearrow from '../assets/rotate-arrow.png'
-import gur from '../assets/gur.jpeg'
-import freshgurpowder from '../assets/freshgur-powder.jpeg'
-import healthygur from '../assets/healthy-gur.jpeg'
-import freshgursyrup from '../assets/freshgur-syrup.jpeg';
-import jaggeryBlocks from "../assets/gur.jpeg";
-import jaggeryPowder from "../assets/gur-powder.jpeg";
-import jaggeryCubes from "../assets/fresh-gur.jpeg";
-import blocksGalleryImage from "../assets/gur-frame.jpeg";
-import blocksFieldImage from "../assets/image_52c69e5e.jpeg";
-import powderGalleryImage from "../assets/image_f5dbc933.jpeg";
-export const gurProducts = [
-    { id: "gur-life-blocks", price: 149, name: "Jaggery Blocks", description: "Rustic jaggery brings molasses-like depth to traditional sweets and slow-cooked sauces. Crumble a little in for a rounded finish.", image: jaggeryBlocks, images: [jaggeryBlocks, blocksGalleryImage, blocksFieldImage], price: 0 },
-    { id: "gur-life-powder", price: 199, name: "Jaggery Powder", description: "This fine jaggery dissolves in warm milk and adds a caramel note to puddings. Sprinkle a little over oats or fruit before serving.", image: jaggeryPowder, images: [jaggeryPowder, powderGalleryImage], price: 0 },
-    { id: "gur-life-cubes", price: 159, name: "Jaggery Cubes", description: "Small jaggery cubes are easy to portion for lunch boxes, travel or a cup of chai. Enjoy their mellow cane flavour whenever a little sweetness fits.", image: jaggeryCubes, price: 0 },
-    { id: "gur-life-syrup", price: 219, name: "Liquid Jaggery", description: "Flowing liquid jaggery stirs smoothly into drinks, marinades and breakfast toppings. Pour just what you need for a balanced, familiar sweetness.", image: freshgursyrup, price: 0 },
-];
+import { gurProducts } from "../data/gurLifeProducts.js";
 
 function GurLife() {
     const { addToCart, toggleWishlist, wishlist } = useAuth();
@@ -246,7 +231,7 @@ function GurLife() {
                     </h2>
                     <div class="our-journey-btn">
                         <a href="#">Join Our Community</a>
-                        <img alt="" src="/src/assets/arrow.png" />
+                        <img alt="" src={arrow} />
                     </div>
                 </div>
             </section>

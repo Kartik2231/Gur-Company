@@ -8,7 +8,7 @@ import profileIcon from '../assets/Icon.svg';
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useProductCatalog } from "../context/ProductContext";
-import { gurProducts } from "../pages/gurlife";
+import { gurProducts } from "../data/gurLifeProducts.js";
 
 const DropdownArrow = () => (
     <svg className="dropdown-arrow" viewBox="0 0 12 8" aria-hidden="true">

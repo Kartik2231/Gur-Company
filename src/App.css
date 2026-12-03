@@ -21,6 +21,15 @@ body {
   scrollbar-width: none;
 }
 
+.route-loading {
+  display: grid;
+  min-height: 55vh;
+  place-items: center;
+  padding: 32px;
+  color: #79543d;
+  font-family: 'Inter', sans-serif;
+}
+
 html,
 body {
   scrollbar-width: none;
@@ -1798,7 +1807,7 @@ footer::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url(/src/assets/footer-bg.png);
+  background-image: url("./assets/footer-bg.png");
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;

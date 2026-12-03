@@ -406,7 +406,7 @@ function Blog() {
             </svg>
             <input type="email" placeholder="Your Email Address" />
             <a href="#">Subscribe</a>
-            <img alt="" src="/src/assets/arrow.png" />
+            <img alt="" src={arrow} />
           </div>
         </div>
       </section>

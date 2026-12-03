@@ -2,7 +2,7 @@ import React from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth, useRequireLogin } from "../context/AuthContext";
 import { useProductCatalog } from "../context/ProductContext";
-import { gurProducts } from "./gurlife";
+import { gurProducts } from "../data/gurLifeProducts.js";
 
 function SearchResults() {
   const navigate = useNavigate();

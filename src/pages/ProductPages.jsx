@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth, useRequireLogin } from "../context/AuthContext";
 import { useProductCatalog } from "../context/ProductContext";
 import { apiRequest } from "../services/api";
-import { gurProducts } from "./gurlife";
+import { gurProducts } from "../data/gurLifeProducts.js";
 import { getDeliveryAddressError, getPostalCodeError } from "../../shared/deliveryAddress.js";
 import { getPostalCountry, POSTAL_COUNTRIES } from "../../shared/postalCountries.js";
 

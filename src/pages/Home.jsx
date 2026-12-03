@@ -423,7 +423,29 @@ function Home() {
         }
     };
     const pancakeRef = useRef(null);
-    const [pancakePlaying, setPancakePlaying] = useState(true);
+    const [pancakePlaying, setPancakePlaying] = useState(false);
+
+    useEffect(() => {
+        const video = pancakeRef.current;
+        if (!video || typeof IntersectionObserver === "undefined") return undefined;
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                video.play()
+                    .then(() => setPancakePlaying(true))
+                    .catch(() => setPancakePlaying(false));
+            } else {
+                video.pause();
+                setPancakePlaying(false);
+            }
+        }, { threshold: 0.25 });
+        observer.observe(video);
+
+        return () => {
+            observer.disconnect();
+            video.pause();
+        };
+    }, []);
 
     const togglePancake = () => {
         const v = pancakeRef.current;
@@ -507,11 +529,11 @@ function Home() {
 
                         <div className="banner-img">
                             <div className="absolute1">
-                                <img src={Banner} alt="" />
+                                <img src={Banner} alt="" loading="lazy" />
                             </div>
 
                             <div className="absolute">
-                                <img src={image7} alt="" />
+                                <img src={image7} alt="" loading="lazy" />
                             </div>
                         </div>
                     </div>
@@ -536,14 +558,14 @@ function Home() {
 
                 <div className='container compromise-gallery'>
                     <div className='golden-note' ref={goldenNoteRef}>
-                        <img className='golden-sizer' src={goldenote} alt="" />
+                        <img className='golden-sizer' src={goldenote} alt="" loading="lazy" />
                         {goldenImages.map((src, i) => (
                             <div
                                 className='golden-slide'
                                 key={i}
                                 style={{ transform: `translateY(${(i - activeIndex) * 100}%)` }}
                             >
-                                <img src={src} alt="" />
+                                <img src={src} alt="" loading="lazy" />
                             </div>
                         ))}
                     </div>
@@ -566,7 +588,7 @@ function Home() {
                                 onClick={() => setActiveIndex(i)}
                             >
                                 <div className={i === 0 ? 'icon-circle baked' : 'icon-circle'}>
-                                    <img src={item.icon} alt="" />
+                                    <img src={item.icon} alt="" loading="lazy" />
                                 </div>
                                 <div>
                                     <h3>{item.title}</h3>
@@ -611,7 +633,7 @@ function Home() {
                                 return (
                                     <div className={`card ${i === activeCardIndex && !isCardTransitioning ? "active" : ""}`} key={i}>
                                         <div className="img-box">
-                                            <img src={item.img} alt="" />
+                                            <img src={item.img} alt="" loading="lazy" />
                                             <div>
                                                 <h3>{item.title}</h3>
                                                 <p>{item.text}</p>
@@ -620,7 +642,7 @@ function Home() {
                                         </div>
 
                                         <div className="pos-absolute">
-                                            <img src={item.icon} alt="" />
+                                            <img src={item.icon} alt="" loading="lazy" />
                                         </div>
                                     </div>
                                 );
@@ -652,15 +674,15 @@ function Home() {
                     <p>One egg, many benefits. Each Truelay egg is naturally loaded with protein, vitamins, and essential nutrients — giving your body the strength and energy it deserves.</p>
 
                     <div className='sweet-mobile-img'>
-                        <img className="blob" src={mask} alt="" />
+                        <img className="blob" src={mask} alt="" loading="lazy" />
 
                         <div className='video-section'>
-                            <video ref={pancakeRef} autoPlay loop muted playsInline>
+                            <video ref={pancakeRef} loop muted playsInline preload="none">
                                 <source src={pancakevideo} type="video/mp4" />
                             </video>
 
-                            <img className="phone-frame" src={mobile} alt="" />
-                            <img className='front-camera' src={frontcamera} alt="" />
+                            <img className="phone-frame" src={mobile} alt="" loading="lazy" />
+                            <img className='front-camera' src={frontcamera} alt="" loading="lazy" />
 
                             <button
                                 type="button"
@@ -692,7 +714,7 @@ function Home() {
 
                 {/* farming image inside container */}
                 <div className="container">
-                    <img src={farming} alt="" />
+                    <img src={farming} alt="" loading="lazy" />
                 </div>
             </div>
 
@@ -707,7 +729,7 @@ function Home() {
                 </div>
                 <div className="container">
                     <div className="video">
-                        <video ref={videoRef} loop muted playsInline>
+                        <video ref={videoRef} loop muted playsInline preload="none">
                             <source src={videofff} type="video/mp4" />
                         </video>
 
@@ -740,17 +762,17 @@ function Home() {
                     </div>
 
                     <div className="syrup-content">
-                        <img src={Container1} alt="" />
+                        <img src={Container1} alt="" loading="lazy" />
                         <p>Golden Jaggery Syrup</p>
                     </div>
 
                     <div className="syrup-content">
-                        <img src={Maskgroup} alt="" />
+                        <img src={Maskgroup} alt="" loading="lazy" />
                         <p>Golden Jaggery Syrup</p>
                     </div>
 
                     <div className="syrup-content">
-                        <img src={Maskgroup1} alt="" />
+                        <img src={Maskgroup1} alt="" loading="lazy" />
                         <p>Golden Jaggery Syrup</p>
                     </div>
                 </div>
@@ -790,16 +812,16 @@ function Home() {
                                 {reviewItems.map((item, i) => (
                                     <div className="img-box" key={i}>
                                         <div className='img'>
-                                            <img src={item.img} alt="" />
+                                            <img src={item.img} alt="" loading="lazy" />
                                         </div>
 
                                         <div>
                                             <div className='ratings'>
-                                                <img src={rating} alt="" />
-                                                <img src={rating} alt="" />
-                                                <img src={rating} alt="" />
-                                                <img src={rating} alt="" />
-                                                <img src={rating} alt="" />
+                                                <img src={rating} alt="" loading="lazy" />
+                                                <img src={rating} alt="" loading="lazy" />
+                                                <img src={rating} alt="" loading="lazy" />
+                                                <img src={rating} alt="" loading="lazy" />
+                                                <img src={rating} alt="" loading="lazy" />
                                             </div>
                                             <h3>{item.title}</h3>
                                             <p>{item.text}</p>
@@ -813,13 +835,13 @@ function Home() {
 
                     <div className="slider-controller">
                         <div onClick={prevReview}>
-                            <img src="/src/assets/CaretDown.png" alt="" />
+                            <img src={Caretdown} alt="" />
                         </div>
                         <div>
                             <h2>{String((pos % count) + 1).padStart(2, "0")}</h2>
                         </div>
                         <div onClick={nextReview}>
-                            <img alt="" src="/src/assets/CaretDown(1).png" />
+                            <img alt="" src={Caretdown1} />
                         </div>
                     </div>
                 </div>
@@ -839,7 +861,7 @@ function Home() {
                         >
                             {featured.map((name, i) => (
                                 <div className='img-box' key={`${copyIndex}-${i}`}>
-                                    <img src={amacaado} alt="" />
+                                    <img src={amacaado} alt="" loading="lazy" />
                                     <h2>{name}</h2>
                                 </div>
                             ))}

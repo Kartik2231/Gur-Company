@@ -1,13 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import PasswordInput from "../components/PasswordInput";
-export function Guard({ children }) {
- const { user, authLoading } = useAuth();
- const location = useLocation();
- if (authLoading) return <main className="account-page account-auth-page"><section className="account-card"><p role="status">Checking your account...</p></section></main>;
- return user ? children : <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
-}
+import { Guard } from "../components/Guard";
 export function WishlistPage() {
  const { wishlist, removeFromWishlist, addToCart } = useAuth();
  return <Guard><main className="account-page"><section className="account-wide"><span className="account-eyebrow">YOUR FAVOURITES</span><h1>My Wishlist</h1>{wishlist.length === 0 ? <p>Your wishlist is waiting for something lovely. <Link to="/GurLife">Explore Gur Life</Link></p> : <div className="account-items">{wishlist.map(p => <article className="wishlist-item" key={p.id}>{p.image && <Link className="wishlist-item-image-link" to={`/product/${p.id}`}><img className="account-item-image" src={p.image} alt={p.name} /></Link>}<div className="wishlist-item-details"><h3><Link to={`/product/${p.id}`}>{p.name}</Link></h3><p>{p.description}</p></div><div className="wishlist-item-actions"><button type="button" onClick={() => addToCart(p)}>Add to Cart</button><button type="button" className="account-remove" onClick={() => removeFromWishlist(p.id)}>Remove</button></div></article>)}</div>}</section></main></Guard>;

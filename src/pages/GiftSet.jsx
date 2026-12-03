@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import giftBox from "../assets/gift-set.jpeg";
 import festiveGiftBox from "../assets/gift-rap.jpeg";
@@ -49,6 +49,28 @@ function GiftSetVideo() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoError, setVideoError] = useState("");
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        video.play()
+          .then(() => setIsPlaying(true))
+          .catch(() => setIsPlaying(false));
+      } else {
+        video.pause();
+        setIsPlaying(false);
+      }
+    }, { threshold: 0.25 });
+    observer.observe(video);
+
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, []);
+
   const toggleVideo = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -69,11 +91,10 @@ function GiftSetVideo() {
     <figure className="gift-video-card">
       <video
         ref={videoRef}
-        autoPlay
         loop
         muted
         playsInline
-        preload="auto"
+        preload="none"
         poster={poster}
         onPlay={() => { setIsPlaying(true); setVideoError(""); }}
         onPause={() => setIsPlaying(false)}
