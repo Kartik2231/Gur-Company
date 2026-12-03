@@ -10890,6 +10890,14 @@ header.account-route-header .nav-submenu {
   font-weight: 600;
 }
 
+.checkout-panel input,
+.checkout-panel textarea,
+.checkout-panel select,
+.checkout-panel select option,
+.checkout-panel button {
+  font-family: 'Inter', sans-serif !important;
+}
+
 .checkout-phone-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
