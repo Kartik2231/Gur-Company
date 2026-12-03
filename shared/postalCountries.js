@@ -71,6 +71,87 @@ export const POSTAL_COUNTRIES = [
   ["ZA", "South Africa"],
 ].map(([code, name]) => ({ code, name })).sort((left, right) => left.name.localeCompare(right.name));
 
+const CALLING_CODES = {
+  AD: "376",
+  AR: "54",
+  AS: "1",
+  AT: "43",
+  AU: "61",
+  BD: "880",
+  BE: "32",
+  BG: "359",
+  BR: "55",
+  CA: "1",
+  CH: "41",
+  CZ: "420",
+  DE: "49",
+  DK: "45",
+  DO: "1",
+  ES: "34",
+  FI: "358",
+  FO: "298",
+  FR: "33",
+  GB: "44",
+  GF: "594",
+  GG: "44",
+  GL: "299",
+  GP: "590",
+  GT: "502",
+  GU: "1",
+  GY: "592",
+  HR: "385",
+  HU: "36",
+  IM: "44",
+  IN: "91",
+  IS: "354",
+  IT: "39",
+  JE: "44",
+  JP: "81",
+  LI: "423",
+  LK: "94",
+  LT: "370",
+  LU: "352",
+  MC: "377",
+  MD: "373",
+  MH: "692",
+  MK: "389",
+  MP: "1",
+  MQ: "596",
+  MX: "52",
+  MY: "60",
+  NL: "31",
+  NO: "47",
+  NZ: "64",
+  PH: "63",
+  PK: "92",
+  PL: "48",
+  PM: "508",
+  PR: "1",
+  PT: "351",
+  RE: "262",
+  RU: "7",
+  SE: "46",
+  SI: "386",
+  SJ: "47",
+  SK: "421",
+  SM: "378",
+  TH: "66",
+  TR: "90",
+  US: "1",
+  VA: "39",
+  VI: "1",
+  YT: "262",
+  ZA: "27",
+};
+
+if (POSTAL_COUNTRIES.some((country) => !CALLING_CODES[country.code])) {
+  throw new Error("Every supported postal country must have a phone calling code.");
+}
+
+for (const country of POSTAL_COUNTRIES) {
+  country.callingCode = `+${CALLING_CODES[country.code]}`;
+}
+
 export function getPostalCountry(countryCode) {
   const normalizedCode = typeof countryCode === "string" ? countryCode.trim().toUpperCase() : "";
   return POSTAL_COUNTRIES.find((country) => country.code === normalizedCode) || null;

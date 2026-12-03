@@ -185,6 +185,7 @@ export function CheckoutPage() {
   const [selectedPostalOfficeId, setSelectedPostalOfficeId] = useState("");
   const [isVerifyingPostalCode, setIsVerifyingPostalCode] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [phoneCountryCode, setPhoneCountryCode] = useState("IN");
   const [customer, setCustomer] = useState({
     name: "",
     phone: "",
@@ -204,6 +205,7 @@ export function CheckoutPage() {
   const changeCountry = (countryCode) => {
     const country = getPostalCountry(countryCode);
     if (!country) return;
+    setPhoneCountryCode(countryCode);
     setCustomer(current => ({
       ...current,
       countryCode,
@@ -278,6 +280,21 @@ export function CheckoutPage() {
       setCheckoutError("Please enter your name and phone number.");
       return;
     }
+    const phoneCountry = getPostalCountry(phoneCountryCode);
+    if (!phoneCountry) {
+      setCheckoutError("Choose a valid phone country calling code.");
+      return;
+    }
+    const phoneDigits = customer.phone.replace(/\D/g, "");
+    const callingCodeDigits = phoneCountry.callingCode.replace(/\D/g, "");
+    const internationalPhone = phoneDigits.startsWith(callingCodeDigits)
+      ? `+${phoneDigits}`
+      : `+${callingCodeDigits}${phoneDigits}`;
+    if (internationalPhone.replace(/\D/g, "").length < 7
+      || internationalPhone.replace(/\D/g, "").length > 15) {
+      setCheckoutError("Enter a valid phone number with 7 to 15 digits.");
+      return;
+    }
     const deliveryAddress = {
       houseStreet: customer.houseStreet,
       locality: customer.locality,
@@ -309,7 +326,8 @@ export function CheckoutPage() {
         upiId: method === "upi" ? upiId.trim() : "",
         customer: {
           name: customer.name.trim(),
-          phone: customer.phone.trim(),
+          phone: internationalPhone,
+          phoneCountryCode,
           address: deliveryAddress,
         },
         items: items.map(item => ({
@@ -354,7 +372,12 @@ export function CheckoutPage() {
     {!items.length ? <section className="checkout-empty"><h2>Your cart is empty</h2><Link to="/shop">Explore products</Link></section> : <div className="checkout-layout">
       <section className="checkout-panel"><h2>Delivery details</h2>
         <label>Full name<input value={customer.name} onChange={e => update("name", e.target.value)} placeholder="Your name" required /></label>
-        <label>Phone number<input value={customer.phone} onChange={e => update("phone", e.target.value)} autoComplete="tel" maxLength={24} placeholder="Include country code if needed" required /></label>
+        <label>Phone number<div className="checkout-phone-fields">
+          <select aria-label="Phone country calling code" value={phoneCountryCode} onChange={event => setPhoneCountryCode(event.target.value)} required>
+            {POSTAL_COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.callingCode} {country.name}</option>)}
+          </select>
+          <input type="tel" value={customer.phone} onChange={event => update("phone", event.target.value)} autoComplete="tel-national" maxLength={24} placeholder={`${getPostalCountry(phoneCountryCode).callingCode} 9876543210`} aria-label="Phone number" required />
+        </div></label>
         <label>House / building and street<input value={customer.houseStreet} onChange={e => update("houseStreet", e.target.value)} autoComplete="address-line1" maxLength={200} placeholder="House number, building, street" required /></label>
         <label>Country<select value={customer.countryCode} onChange={event => changeCountry(event.target.value)} disabled={isVerifyingPostalCode} required>
           {POSTAL_COUNTRIES.map(country => <option key={country.code} value={country.code}>{country.name}</option>)}

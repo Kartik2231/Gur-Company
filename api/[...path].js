@@ -671,7 +671,11 @@ async function routeRequest(req, res) {
     const customerName = requiredText(customer.name, "Customer name", 120);
     const phone = requiredText(customer.phone, "Phone number", 24);
     const phoneDigits = phone.replace(/\D/g, "");
-    if (phoneDigits.length < 10 || phoneDigits.length > 15) fail(422, "Enter a valid phone number.");
+    const phoneCountry = getPostalCountry(customer.phoneCountryCode);
+    if (!phoneCountry || !phone.startsWith(phoneCountry.callingCode)
+      || phoneDigits.length < 7 || phoneDigits.length > 15) {
+      fail(422, "Enter a valid international phone number.");
+    }
     const deliveryAddress = {
       ...customer.address,
       countryCode: typeof customer.address.countryCode === "string"

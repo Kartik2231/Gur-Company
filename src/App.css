@@ -10890,6 +10890,12 @@ header.account-route-header .nav-submenu {
   font-weight: 600;
 }
 
+.checkout-phone-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 8px;
+}
+
 .checkout-panel input:disabled,
 .checkout-panel select:disabled,
 .checkout-panel input[readonly] {
